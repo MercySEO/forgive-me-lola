@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>5 маленьких вопросов для Лолы 🌷</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    background: #140916;
+    color: #fff7fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px 28px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(160deg, rgba(36, 17, 42, 0.78), rgba(24, 12, 30, 0.86));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 185, 210, 0.22);
+    border-radius: 26px;
+    padding: 24px 20px 22px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 105, 160, 0.12);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card.switching {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffb8d2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-counter {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 224, 236, 0.7);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 20%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff7eb3, #ffd18c);
+    box-shadow: 0 0 12px rgba(255, 126, 179, 0.7);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .q-title {
+    font-size: 19px;
+    line-height: 1.4;
+    font-weight: 700;
+    color: #fff6fa;
+    margin-bottom: 18px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 195, 218, 0.18);
+    border-radius: 16px;
+    padding: 13px 16px;
+    color: rgba(255, 246, 250, 0.94);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .opt-btn:hover {
+    background: rgba(255, 140, 185, 0.14);
+    border-color: rgba(255, 175, 208, 0.45);
+    transform: translateY(-1px);
+  }
+  .opt-btn.selected {
+    background: linear-gradient(135deg, rgba(255, 110, 165, 0.28), rgba(255, 198, 130, 0.22));
+    border-color: rgba(255, 190, 215, 0.72);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(255, 110, 165, 0.2);
+  }
+
+  .custom-wrap {
+    margin-top: 12px;
+  }
+  .custom-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 195, 218, 0.2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .custom-input::placeholder {
+    color: rgba(255, 220, 235, 0.45);
+  }
+  .custom-input:focus {
+    border-color: rgba(255, 165, 205, 0.65);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .reaction-note {
+    min-height: 22px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #ffd59e;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .reaction-note.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .nav-row {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .btn-ghost {
+    appearance: none;
+    background: transparent;
+    border: 1px solid rgba(255, 200, 220, 0.2);
+    color: rgba(255, 230, 240, 0.75);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 11px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+  }
+  .btn-ghost:disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .btn-primary {
+    appearance: none;
+    flex: 1;
+    border: none;
+    background: linear-gradient(135deg, #ff6b9d, #ff9a76);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255, 107, 157, 0.35);
+    transition: all 0.22s ease;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(255, 107, 157, 0.48);
+  }
+  .btn-primary:disabled {
+    opacity: 0.42;
+    transform: none;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* Summary Screen */
+  .summary-header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .summary-emoji {
+    font-size: 36px;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 14px rgba(255, 120, 175, 0.55));
+  }
+  .summary-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffe2bc;
+    margin-bottom: 6px;
+  }
+  .summary-sub {
+    font-size: 14px;
+    line-height: 1.45;
+    color: rgba(255, 236, 244, 0.8);
+  }
+
+  .answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 195, 218, 0.14);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .ans-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .ans-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .ans-q {
+    font-size: 11px;
+    color: rgba(255, 196, 220, 0.72);
+    letter-spacing: 0.02em;
+  }
+  .ans-a {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .summary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .secondary-row {
+    display: flex;
+    gap: 8px;
+  }
+  .secondary-row .btn-ghost {
+    flex: 1;
+    text-align: center;
+    padding: 10px 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(28, 16, 36, 0.92);
+    border: 1px solid rgba(255, 185, 210, 0.4);
+    color: #ffe8f0;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 30;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 20px 16px 18px; border-radius: 22px; }
+    .q-title { font-size: 17px; }
+    .opt-btn { padding: 12px 14px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<div class="app">
+  <div class="card" id="card">
+    <div id="quizView">
+      <div class="top-row">
+        <span class="badge">🌷 Для Лолы</span>
+        <span class="step-counter" id="stepCounter">1 / 5</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <h1 class="q-title" id="qTitle"></h1>
+      <div class="options" id="optionsList"></div>
+
+      <div class="custom-wrap" id="customWrap" style="display:none;">
+        <input type="text" class="custom-input" id="customInput" placeholder="Или напиши свой вариант...">
+      </div>
+
+      <div class="reaction-note" id="reactionNote"></div>
+
+      <div class="nav-row">
+        <button type="button" class="btn-ghost" id="backBtn">← Назад</button>
+        <button type="button" class="btn-primary" id="nextBtn" disabled>Дальше →</button>
+      </div>
+    </div>
+
+    <div id="summaryView" style="display:none;">
+      <div class="summary-header">
+        <div class="summary-emoji">🌷✨</div>
+        <div class="summary-title">Спасибо, Лолаам</div>
+        <div class="summary-sub">Надеюсь, ты хотя бы чуть-чуть улыбнулась. Нажми кнопку ниже, чтобы отправить свои ответы мне в Telegram</div>
+      </div>
+
+      <div class="answers-list" id="answersList"></div>
+
+      <div class="summary-actions">
+        <a id="sendTgBtn" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer">Отправить ответы в Telegram 💌</a>
+        <div class="secondary-row">
+          <button type="button" class="btn-ghost" id="copyBtn">Скопировать</button>
+          <button type="button" class="btn-ghost" id="restartBtn">Пройти снова</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Скопировано 💌</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TELEGRAM_USER = 'mercy_sa';
+
+  const QUESTIONS = [
+    {
+      short: 'Настроение',
+      title: 'Маленький тест для самой красивой девушки: какое у тебя сейчас настроение?',
+      allowCustom: false,
+      options: [
+        { text: 'Делаю вид, что строгая 😌', react: 'Но мы-то знаем, что у тебя самое доброе сердце 🌷' },
+        { text: 'Чуть-чуть улыбнулась 🙈', react: 'Вот ради этой улыбки всё и затевалось ✨' },
+        { text: 'Хочу сладкого 🍫', react: 'Отличный знак — это легко исправить 🍓' },
+        { text: 'Секрет 🤫', react: 'Загадочная, как всегда… но всё равно самая любимая 💫' }
+      ]
+    },
+    {
+      short: 'Куда бы поехали вдвоём',
+      title: 'Если бы прямо сейчас мы могли оказаться в любом месте вдвоём — куда бы поехали, Лолаам?',
+      allowCustom: true,
+      options: [
+        { text: 'К морю на закат 🌅', react: 'Шум волн, закат и только ты рядом… мечта ✨' },
+        { text: 'Ночная прогулка по городу ✨', react: 'Ночные огни и неспешные разговоры до утра 🌙' },
+        { text: 'Уютное кафе с вкусняшками ☕', react: 'Самый тёплый и вкусный план 🍓' },
+        { text: 'В горы под звёздами 🏔️', react: 'Чистый воздух и целое небо звёзд для тебя ⭐' }
+      ]
+    },
+    {
+      short: 'Что поднимет настроение',
+      title: 'Что поднимет тебе настроение прямо сегодня?',
+      allowCustom: true,
+      options: [
+        { text: 'Вкусный десерт / шоколад 🍓', react: 'Принято к исполнению, сладкоежка 🍫' },
+        { text: 'Тюльпаны 🌷', react: 'Цветы для самой красивой Лолы 🌷' },
+        { text: 'Тёплый разговор ☎️', react: 'С радостью буду слушать твой голос хоть всю ночь 💫' },
+        { text: 'Просто твоё внимание и комплименты 💌', react: 'Ты самая нежная, красивая и родная — и я не устану это повторять ❤️' }
+      ]
+    },
+    {
+      short: 'Скучала ли сегодня',
+      title: 'Признавайся честно: ты хоть на 1% скучала по мне сегодня?',
+      allowCustom: false,
+      options: [
+        { text: 'Ну ладно, чуть-чуть… 🙈', react: 'Даже этого «чуть-чуть» хватило, чтобы я улыбнулся 😊' },
+        { text: 'Не скажу, сам догадайся 😌', react: 'Я догадался… и ответ мне очень нравится 🤭' },
+        { text: 'Скрываю это, но да 🤭', react: 'Самое милое признание на свете ❤️' },
+        { text: 'Очень ❤️', react: 'А я по тебе ещё сильнее, Ҷонам ❤️' }
+      ]
+    },
+    {
+      short: 'Любимое ласковое слово',
+      title: 'Какое из этих слов тебе приятнее всего слышать от меня?',
+      allowCustom: false,
+      options: [
+        { text: 'Лолаам 🌷', react: 'Лолаам — самое нежное имя на свете 🌷' },
+        { text: 'Ҷонам ❤️', react: 'Ҷонам — потому что ты моя душа ❤️' },
+        { text: 'Ҳаётам ✨', react: 'Ҳаётам — моя жизнь и мой свет ✨' },
+        { text: 'Ягонам 🌙', react: 'Ягонам — единственная и неповторимая 🌙' },
+        { text: 'Нури дидам 💫', react: 'Нури дидам — свет моих очей 💫' }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // SOFT WEB AUDIO CHIMES
+  // =========================================================================
+  let audioCtx = null;
+  const CHIME_FREQS = [523.25, 587.33, 659.25, 783.99, 880.00];
+
+  function playNote(step, isChord) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const list = isChord ? [523.25, 659.25, 783.99, 1046.5] : [CHIME_FREQS[step % CHIME_FREQS.length]];
+      list.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.06);
+        g.gain.setValueAtTime(0.0001, now + i * 0.06);
+        g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.06 + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + (isChord ? 1.8 : 0.9));
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + (isChord ? 1.9 : 1.0));
+      });
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // BACKGROUND FLOATING PETALS & SPARKLES CANVAS
+  // =========================================================================
+  const bgCanvas = document.getElementById('bgCanvas');
+  const ctx = bgCanvas.getContext('2d');
+  const petals = [];
+  const bursts = [];
+
+  for (let i = 0; i < 36; i++) {
+    petals.push({
+      x: Math.random(),
+      y: Math.random(),
+      size: 6 + Math.random() * 11,
+      vy: 0.0004 + Math.random() * 0.0008,
+      sway: 0.4 + Math.random() * 0.8,
+      phase: Math.random() * Math.PI * 2,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.015,
+      alpha: 0.16 + Math.random() * 0.34,
+      hue: Math.random() < 0.65 ? '#ff7eb3' : '#ffd18c'
+    });
+  }
+
+  function spawnBurst(x, y, count) {
+    const colors = ['#ff7eb3', '#ffd18c', '#ffb8d9', '#fff0f6'];
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 1.0 + Math.random() * 3.2;
+      bursts.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 0.8,
+        life: 1.0,
+        decay: 0.016 + Math.random() * 0.016,
+        r: 1.5 + Math.random() * 2.6,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function resizeBg() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (bgCanvas.width !== w || bgCanvas.height !== h) {
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeBg);
+  resizeBg();
+
+  function animateBg(now) {
+    requestAnimationFrame(animateBg);
+    resizeBg();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const t = now * 0.001;
+
+    const grad = ctx.createRadialGradient(vw * 0.5, vh * 0.25, 20, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.9);
+    grad.addColorStop(0, '#2a1130');
+    grad.addColorStop(0.55, '#170a1c');
+    grad.addColorStop(1, '#0d0611');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // Floating soft tulip petals
+    for (let i = 0; i < petals.length; i++) {
+      const p = petals[i];
+      p.y += p.vy;
+      p.rot += p.vrot;
+      if (p.y > 1.08) {
+        p.y = -0.08;
+        p.x = Math.random();
+      }
+      const px = p.x * vw + Math.sin(t * p.sway + p.phase) * 24;
+      const py = p.y * vh;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.hue;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size * 0.45, p.size, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Sparkle bursts
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vx *= 0.97;
+      b.vy *= 0.97;
+      b.life -= b.decay;
+      if (b.life <= 0) { bursts.splice(i, 1); continue; }
+      ctx.globalAlpha = b.life;
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  requestAnimationFrame(animateBg);
+
+  // =========================================================================
+  // QUIZ LOGIC
+  // =========================================================================
+  const card = document.getElementById('card');
+  const quizView = document.getElementById('quizView');
+  const summaryView = document.getElementById('summaryView');
+  const stepCounter = document.getElementById('stepCounter');
+  const progressFill = document.getElementById('progressFill');
+  const qTitle = document.getElementById('qTitle');
+  const optionsList = document.getElementById('optionsList');
+  const customWrap = document.getElementById('customWrap');
+  const customInput = document.getElementById('customInput');
+  const reactionNote = document.getElementById('reactionNote');
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const answersList = document.getElementById('answersList');
+  const sendTgBtn = document.getElementById('sendTgBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const toast = document.getElementById('toast');
+
+  let currentStep = 0;
+  const answers = new Array(QUESTIONS.length).fill('');
+  const reactions = new Array(QUESTIONS.length).fill('');
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function renderStep() {
+    const q = QUESTIONS[currentStep];
+    stepCounter.textContent = `${currentStep + 1} / ${QUESTIONS.length}`;
+    progressFill.style.width = `${((currentStep + 1) / QUESTIONS.length) * 100}%`;
+    qTitle.textContent = q.title;
+
+    optionsList.innerHTML = '';
+    q.options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (answers[currentStep] === opt.text ? ' selected' : '');
+      btn.textContent = opt.text;
+      btn.addEventListener('click', (e) => {
+        answers[currentStep] = opt.text;
+        reactions[currentStep] = opt.react;
+        if (q.allowCustom) customInput.value = '';
+
+        optionsList.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+
+        reactionNote.textContent = opt.react;
+        reactionNote.classList.add('show');
+        nextBtn.disabled = false;
+
+        playNote(currentStep, false);
+        spawnBurst(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 16);
+      });
+      optionsList.appendChild(btn);
+    });
+
+    if (q.allowCustom) {
+      customWrap.style.display = 'block';
+      const isPreset = q.options.some(o => o.text === answers[currentStep]);
+      customInput.value = (!isPreset && answers[currentStep]) ? answers[currentStep] : '';
+    } else {
+      customWrap.style.display = 'none';
+      customInput.value = '';
+    }
+
+    if (reactions[currentStep]) {
+      reactionNote.textContent = reactions[currentStep];
+      reactionNote.classList.add('show');
+    } else {
+      reactionNote.textContent = '';
+      reactionNote.classList.remove('show');
+    }
+
+    backBtn.disabled = currentStep === 0;
+    nextBtn.disabled = !answers[currentStep];
+    nextBtn.textContent = currentStep === QUESTIONS.length - 1 ? 'Готово 🌷' : 'Дальше →';
+  }
+
+  customInput.addEventListener('input', () => {
+    const val = customInput.value.trim();
+    if (val) {
+      answers[currentStep] = val;
+      reactions[currentStep] = 'Записал, Лолаам 🌷';
+      optionsList.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      reactionNote.textContent = reactions[currentStep];
+      reactionNote.classList.add('show');
+      nextBtn.disabled = false;
+    } else {
+      const selected = optionsList.querySelector('.opt-btn.selected');
+      if (!selected) {
+        answers[currentStep] = '';
+        nextBtn.disabled = true;
+      }
+    }
+  });
+
+  function switchView(fn) {
+    card.classList.add('switching');
+    setTimeout(() => {
+      fn();
+      card.classList.remove('switching');
+    }, 220);
+  }
+
+  function buildMessageText() {
+    const lines = ['🌷 Мои ответы:', ''];
+    QUESTIONS.forEach((q, idx) => {
+      lines.push(`${idx + 1}. ${q.short}: ${answers[idx] || '—'}`);
+    });
+    return lines.join('\n');
+  }
+
+  function showSummary() {
+    quizView.style.display = 'none';
+    summaryView.style.display = 'block';
+
+    answersList.innerHTML = '';
+    QUESTIONS.forEach((q, idx) => {
+      const item = document.createElement('div');
+      item.className = 'ans-item';
+      const qEl = document.createElement('div');
+      qEl.className = 'ans-q';
+      qEl.textContent = `${idx + 1}. ${q.short}`;
+      const aEl = document.createElement('div');
+      aEl.className = 'ans-a';
+      aEl.textContent = answers[idx] || '—';
+      item.appendChild(qEl);
+      item.appendChild(aEl);
+      answersList.appendChild(item);
+    });
+
+    const msg = buildMessageText();
+    sendTgBtn.href = `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(msg)}`;
+
+    playNote(4, true);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => {
+        spawnBurst(vw * (0.2 + Math.random() * 0.6), vh * (0.2 + Math.random() * 0.4), 28);
+      }, i * 180);
+    }
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (!answers[currentStep]) return;
+    if (currentStep < QUESTIONS.length - 1) {
+      switchView(() => {
+        currentStep++;
+        renderStep();
+      });
+    } else {
+      switchView(showSummary);
+    }
+  });
+
+  backBtn.addEventListener('click', () => {
+    if (currentStep === 0) return;
+    switchView(() => {
+      currentStep--;
+      renderStep();
+    });
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = buildMessageText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Ответы скопированы 💌')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Ответы скопированы 💌');
+    } catch (_) {
+      showToast('Выдели и скопируй текст вручную');
+    }
+    document.body.removeChild(ta);
+  }
+
+  restartBtn.addEventListener('click', () => {
+    switchView(() => {
+      currentStep = 0;
+      answers.fill('');
+      reactions.fill('');
+      summaryView.style.display = 'none';
+      quizView.style.display = 'block';
+      renderStep();
+    });
+  });
+
+  renderStep();
+})();
+</script>
+</body>
+</html>
