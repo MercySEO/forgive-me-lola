@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Наша первая встреча · Для Лолы ✨</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    background: #07030e;
+    color: #fff8fb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px 30px;
+  }
+
+  /* Luxury animated liquid-gold border frame */
+  .card-shell {
+    position: relative;
+    width: 100%;
+    max-width: 468px;
+    border-radius: 30px;
+    padding: 1.5px;
+    background: linear-gradient(135deg, rgba(255, 224, 150, 0.85), rgba(255, 92, 168, 0.75), rgba(186, 120, 255, 0.65), rgba(255, 215, 130, 0.9));
+    background-size: 260% 260%;
+    animation: goldFlow 6s ease-in-out infinite;
+    box-shadow:
+      0 28px 80px rgba(0, 0, 0, 0.72),
+      0 0 60px rgba(255, 80, 160, 0.28),
+      0 0 110px rgba(255, 190, 100, 0.14);
+    transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-shell.switching {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+
+  @keyframes goldFlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(28, 10, 42, 0.84), rgba(13, 5, 24, 0.92));
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    border-radius: 28.5px;
+    padding: 26px 22px 24px;
+  }
+
+  /* Glossy diagonal light sheen sweeping across card */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: -60%;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgba(255, 232, 185, 0.08) 47%,
+      rgba(255, 255, 255, 0.14) 50%,
+      rgba(255, 160, 210, 0.08) 53%,
+      transparent 62%
+    );
+    transform: translateX(-60%) rotate(8deg);
+    animation: sheenSweep 6.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sheenSweep {
+    0%, 25% { transform: translateX(-65%) rotate(8deg); }
+    65%, 100% { transform: translateX(65%) rotate(8deg); }
+  }
+
+  .card-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Luxury Intro Cover */
+  .intro-cover {
+    text-align: center;
+    padding: 14px 6px 8px;
+  }
+  .monogram {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 224, 150, 0.32), rgba(255, 85, 160, 0.22));
+    border: 1.5px solid rgba(255, 215, 145, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 32px;
+    color: #ffe4a8;
+    box-shadow: 0 0 34px rgba(255, 170, 110, 0.45), inset 0 0 22px rgba(255, 120, 185, 0.3);
+    animation: pulseSeal 3s ease-in-out infinite;
+  }
+  @keyframes pulseSeal {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(255, 170, 110, 0.42), inset 0 0 20px rgba(255, 120, 185, 0.28); }
+    50% { transform: scale(1.05); box-shadow: 0 0 46px rgba(255, 120, 185, 0.65), inset 0 0 28px rgba(255, 215, 130, 0.4); }
+  }
+  .intro-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: #ffd58e;
+    margin-bottom: 10px;
+  }
+  .intro-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px;
+    line-height: 1.25;
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff9ec 0%, #ffe0a3 45%, #ff9ec8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .intro-text {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: rgba(255, 238, 246, 0.84);
+    margin-bottom: 24px;
+  }
+
+  /* Header & Stepper */
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ffd890;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-shadow: 0 0 14px rgba(255, 190, 100, 0.6);
+  }
+  .step-counter {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 224, 240, 0.85);
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 200, 175, 0.24);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 20%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff4d94, #ff9966, #ffe08a);
+    box-shadow: 0 0 18px rgba(255, 110, 170, 0.9);
+    transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .q-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    line-height: 1.32;
+    font-weight: 700;
+    color: #fff9fc;
+    margin-bottom: 6px;
+  }
+  .q-sub {
+    font-size: 13px;
+    color: rgba(255, 218, 236, 0.72);
+    margin-bottom: 18px;
+    line-height: 1.45;
+  }
+
+  /* Option Cards */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    position: relative;
+    overflow: hidden;
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 180, 220, 0.04));
+    border: 1px solid rgba(255, 200, 180, 0.24);
+    border-radius: 17px;
+    padding: 14px 16px;
+    color: rgba(255, 248, 252, 0.96);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .opt-btn:hover {
+    background: linear-gradient(135deg, rgba(255, 95, 165, 0.22), rgba(255, 195, 120, 0.14));
+    border-color: rgba(255, 210, 165, 0.62);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255, 80, 155, 0.22);
+  }
+  .opt-btn.selected {
+    background: linear-gradient(135deg, rgba(255, 77, 148, 0.42), rgba(255, 185, 105, 0.32));
+    border-color: #ffe0a3;
+    color: #fff;
+    box-shadow: 0 0 28px rgba(255, 105, 165, 0.42), inset 0 0 18px rgba(255, 225, 160, 0.18);
+    transform: scale(1.01);
+  }
+  .opt-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 210, 185, 0.4);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s ease;
+  }
+  .opt-btn.selected .opt-check {
+    background: linear-gradient(135deg, #ffe08a, #ff7eb3);
+    border-color: #fff;
+    color: #1a0624;
+    font-weight: 800;
+  }
+
+  /* Pickers */
+  .picker-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ffd78e;
+    margin-bottom: 7px;
+    display: block;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 9px;
+  }
+  .chip-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 200, 180, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 242, 248, 0.92);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .chip-btn:hover {
+    background: rgba(255, 110, 175, 0.24);
+  }
+  .chip-btn.active {
+    background: linear-gradient(135deg, #ff5498, #ffa562);
+    border-color: #ffe8b8;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(255, 95, 165, 0.48);
+  }
+
+  .styled-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 200, 180, 0.3);
+    border-radius: 14px;
+    padding: 13px 14px;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    color-scheme: dark;
+    transition: all 0.2s ease;
+  }
+  .styled-input::placeholder {
+    color: rgba(255, 220, 236, 0.46);
+  }
+  .styled-input:focus {
+    border-color: #ffd78e;
+    background: rgba(255, 255, 255, 0.11);
+    box-shadow: 0 0 20px rgba(255, 185, 110, 0.28);
+  }
+
+  .custom-wrap { margin-top: 11px; }
+
+  .reaction-note {
+    min-height: 22px;
+    margin-top: 14px;
+    font-size: 13.5px;
+    line-height: 1.42;
+    color: #ffe0a3;
+    text-align: center;
+    text-shadow: 0 0 14px rgba(255, 180, 100, 0.35);
+    opacity: 0;
+    transform: translateY(5px);
+    transition: opacity 0.32s ease, transform 0.32s ease;
+  }
+  .reaction-note.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .nav-row {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .btn-ghost {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 200, 185, 0.26);
+    color: rgba(255, 235, 245, 0.85);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px 16px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .btn-ghost:disabled {
+    opacity: 0.26;
+    pointer-events: none;
+  }
+
+  .btn-gold {
+    position: relative;
+    overflow: hidden;
+    appearance: none;
+    flex: 1;
+    border: none;
+    background: linear-gradient(135deg, #ff4d94 0%, #ff8a5c 52%, #ffd073 100%);
+    background-size: 200% 200%;
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 13px 20px;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(255, 77, 148, 0.48), 0 0 22px rgba(255, 190, 100, 0.28);
+    transition: all 0.25s ease;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-gold:hover {
+    transform: translateY(-2px);
+    background-position: 100% 50%;
+    box-shadow: 0 14px 36px rgba(255, 77, 148, 0.62), 0 0 28px rgba(255, 200, 110, 0.4);
+  }
+  .btn-gold:disabled {
+    opacity: 0.35;
+    transform: none;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* VIP Golden Invitation Ticket */
+  .vip-ticket {
+    position: relative;
+    background: linear-gradient(155deg, rgba(255, 215, 130, 0.16), rgba(255, 85, 155, 0.16), rgba(145, 75, 235, 0.16));
+    border: 1.5px solid rgba(255, 218, 145, 0.62);
+    border-radius: 22px;
+    padding: 20px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.38), inset 0 0 32px rgba(255, 195, 120, 0.14);
+  }
+  /* Classic luxury ticket side notches */
+  .vip-ticket::before,
+  .vip-ticket::after {
+    content: '';
+    position: absolute;
+    top: 76px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #140724;
+    border: 1.5px solid rgba(255, 218, 145, 0.55);
+  }
+  .vip-ticket::before { left: -10px; }
+  .vip-ticket::after  { right: -10px; }
+
+  .ticket-head {
+    text-align: center;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px dashed rgba(255, 218, 155, 0.42);
+  }
+  .ticket-serial {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #ffe09a;
+    margin-bottom: 5px;
+  }
+  .ticket-main {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(255, 165, 200, 0.55);
+  }
+
+  .ticket-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .t-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13.5px;
+  }
+  .t-key {
+    color: rgba(255, 218, 236, 0.72);
+    flex-shrink: 0;
+  }
+  .t-val {
+    color: #fff;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .summary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .secondary-row {
+    display: flex;
+    gap: 8px;
+  }
+  .secondary-row .btn-ghost {
+    flex: 1;
+    text-align: center;
+    padding: 10px 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(28, 10, 42, 0.95);
+    border: 1px solid rgba(255, 215, 145, 0.55);
+    color: #fff2d8;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 30;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 22px 16px 20px; }
+    .intro-title { font-size: 24px; }
+    .q-title { font-size: 19px; }
+    .opt-btn { padding: 12px 13px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="fxCanvas"></canvas>
+
+<div class="app">
+  <div class="card-shell" id="cardShell">
+    <div class="card">
+      <div class="card-inner">
+
+        <!-- LUXURY INTRO INVITATION -->
+        <div id="introView" class="intro-cover">
+          <div class="monogram">L</div>
+          <div class="intro-kicker">Личное приглашение · № 001</div>
+          <h1 class="intro-title">Наша первая встреча</h1>
+          <p class="intro-text">
+            Ягонам, мы ещё ни разу не виделись вживую — и я хочу, чтобы наша первая встреча стала по-настоящему особенной. Выбери сама, каким будет этот вечер ✨
+          </p>
+          <button type="button" class="btn-gold" id="startBtn" style="width:100%;">Открыть приглашение ✨</button>
+        </div>
+
+        <!-- DYNAMIC 5-STEP QUIZ -->
+        <div id="stepView" style="display:none;">
+          <div class="top-row">
+            <span class="badge">✦ Первая встреча · Лола</span>
+            <span class="step-counter" id="stepCounter">1 / 5</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+
+          <h2 class="q-title" id="qTitle"></h2>
+          <p class="q-sub" id="qSub"></p>
+
+          <div id="stepBody"></div>
+
+          <div class="reaction-note" id="reactionNote"></div>
+
+          <div class="nav-row">
+            <button type="button" class="btn-ghost" id="backBtn">← Назад</button>
+            <button type="button" class="btn-gold" id="nextBtn" disabled>Дальше ✨</button>
+          </div>
+        </div>
+
+        <!-- HAUTE-COUTURE VIP TICKET SUMMARY -->
+        <div id="summaryView" style="display:none;">
+          <div class="vip-ticket">
+            <div class="ticket-head">
+              <div class="ticket-serial">VIP Билет №001 · Наша первая встреча</div>
+              <div class="ticket-main" id="ticketTitle">Наша встреча</div>
+            </div>
+            <div class="ticket-rows" id="ticketRows"></div>
+          </div>
+
+          <div class="summary-actions">
+            <a id="sendTgBtn" class="btn-gold" href="#" target="_blank" rel="noopener noreferrer">Отправить наш план в Telegram 💌</a>
+            <div class="secondary-row">
+              <button type="button" class="btn-ghost" id="copyBtn">Скопировать</button>
+              <button type="button" class="btn-ghost" id="restartBtn">Изменить</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Скопировано 💌</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TELEGRAM_USER = 'mercy_sa';
+
+  // =========================================================================
+  // 1. BRANCHING FIRST-MEETING PLANS (ZERO MENTION OF PAST MEETINGS!)
+  // =========================================================================
+  const MAIN_PLANS = [
+    {
+      id: 'walk',
+      label: '🌙 Вечерняя прогулка по городу',
+      react: 'Огни города, наша первая встреча и долгий разговор под звёздами 🌙✨',
+      step2: {
+        short: 'Формат прогулки',
+        title: 'Какой ты представляешь нашу первую прогулку?',
+        sub: 'Выбери атмосферу, в которой тебе будет уютнее всего',
+        allowCustom: true,
+        customPlaceholder: 'Или напиши, как бы ты хотела погулять...',
+        options: [
+          { text: 'Неспешно гулять под вечерними огнями ✨', react: 'Красивые огни, тихий вечер и ты рядом ✨' },
+          { text: 'Поездка на машине по ночному городу под музыку 🚗🎶', react: 'Любимая музыка, огни ночного города и только мы 🎶' },
+          { text: 'Красивый парк / набережная в тишине 🌷', react: 'Спокойно, красиво и без лишнего шума 🌷' },
+          { text: 'Заглянуть за кофе и гулять по центру ☕🌙', react: 'Тёплый напиток в руках и лучший вечер ☕' }
+        ]
+      },
+      step3: {
+        short: 'Маленький штрих',
+        title: 'Что я обязательно должен взять с собой на встречу?',
+        sub: 'Выбери деталь, которая сразу заставит тебя улыбнуться',
+        options: [
+          { text: 'Твои любимые шоколадки и сладости 🍫', react: 'Я запомнил, что ты любишь сладкое 🍫✨' },
+          { text: 'Красивые цветы 🌷', react: 'Самые нежные цветы для моей Лолы 🌷' },
+          { text: 'Горячий кофе или какао ☕', react: 'Согреет руки и сделает вечер ещё уютнее ☕' },
+          { text: 'Главное — просто хорошее настроение и ты ❤️', react: 'Обещаю сделать этот вечер незабываемым ❤️' }
+        ]
+      }
+    },
+    {
+      id: 'dinner',
+      label: '🍽️ Романтический ужин',
+      react: 'Красивый ужин, уютный свет и наша первая встреча глаза в глаза 🕯️✨',
+      step2: {
+        short: 'Кухня и атмосфера',
+        title: 'Какую кухню ты любишь больше всего, Ягонам?',
+        sub: 'Выбери вариант или напиши своё любимое блюдо',
+        allowCustom: true,
+        customPlaceholder: 'Или напиши, что именно любишь...',
+        options: [
+          { text: 'Итальянская кухня (паста, пицца, свечи) 🍝', react: 'Романтично, уютно и безумно вкусно 🕯️' },
+          { text: 'Суши и роллы 🍣', react: 'Отличный выбор — закажем самые вкусные сеты 🍣' },
+          { text: 'Красивый ресторан с видом на город 🌃', react: 'Вечерние огни и наша первая встреча — как в кино 🌃' },
+          { text: 'Восточная кухня / уютная атмосфера 🥘', react: 'Тёплое место, где можно спокойно поговорить ✨' }
+        ]
+      },
+      step3: {
+        short: 'После ужина',
+        title: 'Чем дополним наш первый ужин?',
+        sub: 'Выбери настроение для идеального финала',
+        options: [
+          { text: 'Вкусный десерт на двоих 🍰', react: 'Сладкий финал для самой сладкой 🍰' },
+          { text: 'Красивый букет тюльпанов 🌷', react: 'Букет обязательно будет ждать тебя 🌷' },
+          { text: 'Небольшая прогулка под звёздами после ужина 🌙', react: 'Продлим наш первый вечер под огнями 🌙' },
+          { text: 'Спокойный разговор без спешки 💫', react: 'Будем говорить обо всём столько, сколько захочешь 💫' }
+        ]
+      }
+    },
+    {
+      id: 'cinema',
+      label: '🎬 Кино вдвоём',
+      react: 'Тёмный зал, волшебный экран и наша первая встреча 🎬✨',
+      step2: {
+        short: 'Жанр фильма',
+        title: 'Какой фильм посмотрим на первой встрече?',
+        sub: 'Выбери жанр или напиши название фильма',
+        allowCustom: true,
+        customPlaceholder: 'Или напиши название фильма...',
+        options: [
+          { text: 'Красивая романтическая история 💕', react: 'Самое нежное настроение для первого вечера 💕' },
+          { text: 'Лёгкая комедия, чтобы смеяться вместе 😂', react: 'Хочу увидеть твою улыбку вживую ✨' },
+          { text: 'Зрелищное фэнтези / приключения 🌌', react: 'Настоящая магия на большом экране 🌌' },
+          { text: 'Ужастик, чтобы было не скучно 🤭', react: 'Если станет страшно — я буду рядом 🤭❤️' }
+        ]
+      },
+      step3: {
+        short: 'Деталь к кино',
+        title: 'Что добавим к походу в кино?',
+        sub: 'Чтобы вечер прошёл идеально',
+        options: [
+          { text: 'Сладкий попкорн и напитки 🍿', react: 'Классика, без которой никуда 🍿' },
+          { text: 'Шоколад и вкусняшки с собой 🍫', react: 'Сладкое обязательно будет 🍫' },
+          { text: 'После фильма зайти в уютное кафе обсудить его ☕', react: 'Идеально — ещё и поговорим вдоволь ☕' },
+          { text: 'Прогулка по вечернему городу после сеанса 🌙', react: 'Красивое продолжение вечера 🌙' }
+        ]
+      }
+    },
+    {
+      id: 'cafe',
+      label: '☕ Уютное кафе и десерты',
+      react: 'Нежные десерты, ароматный кофе и наша первая живая встреча ☕🍓',
+      step2: {
+        short: 'Угощения',
+        title: 'Что закажем в первую очередь, сладкоежка?',
+        sub: 'Выбери или напиши свой любимый десерт',
+        allowCustom: true,
+        customPlaceholder: 'Или напиши любимый десерт / напиток...',
+        options: [
+          { text: 'Шоколадный торт или чизкейк 🍰', react: 'Нежный десерт для самой нежной 🍰' },
+          { text: 'Кофе / чай и тёплые круассаны ☕🥐', react: 'Уютная атмосфера, как в Париже ☕' },
+          { text: 'Ягодные десерты и мороженое 🍓', react: 'Ярко, красиво и вкусно 🍓' },
+          { text: 'Закажем разного, чтобы попробовать всё 🍫', react: 'Всё самое вкусное — для тебя ✨' }
+        ]
+      },
+      step3: {
+        short: 'Атмосфера',
+        title: 'Каким сделаем время в кафе?',
+        sub: 'Чтобы тебе было максимально комфортно',
+        options: [
+          { text: 'Просто тёплый разговор глаза в глаза 💬', react: 'Наконец-то услышу твой голос вживую 💫' },
+          { text: 'Сделаем первое красивое фото на память 📸', react: 'Сохраним день нашей первой встречи 📸' },
+          { text: 'Подарить тебе букет прямо за столиком 🌷', react: 'Хочу увидеть твои глаза в этот момент 🌷' },
+          { text: 'А потом немного прогуляться по городу ✨', react: 'Самое красивое продолжение ✨' }
+        ]
+      }
+    }
+  ];
+
+  // =========================================================================
+  // 2. $100,000 CINEMATIC CANVAS FX:
+  //    - Silky golden/magenta aurora waves
+  //    - Luxury glowing bokeh chandelier circles
+  //    - Shooting stars
+  //    - Live cursor/touch sparkle trail
+  //    - Dramatic golden-rose fireworks & glowing hearts
+  // =========================================================================
+  const fxCanvas = document.getElementById('fxCanvas');
+  const ctx = fxCanvas.getContext('2d');
+
+  const bokeh = [];
+  const stars = [];
+  const shooters = [];
+  const particles = [];
+
+  for (let i = 0; i < 24; i++) {
+    bokeh.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 22 + Math.random() * 64,
+      vx: (Math.random() - 0.5) * 0.00025,
+      vy: -0.00018 - Math.random() * 0.00035,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.08 + Math.random() * 0.16,
+      color: i % 3 === 0 ? [255, 205, 115] : (i % 3 === 1 ? [255, 75, 155] : [185, 105, 255])
+    });
+  }
+
+  for (let i = 0; i < 120; i++) {
+    stars.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.7 + Math.random() * 1.9,
+      speed: 1.2 + Math.random() * 2.5,
+      phase: Math.random() * Math.PI * 2,
+      color: i % 4 === 0 ? '#ffe199' : (i % 4 === 1 ? '#ff9ec8' : '#ffffff')
+    });
+  }
+
+  function drawHeart(x, y, size, color, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    const s = size * 0.5;
+    ctx.moveTo(0, s * 0.65);
+    ctx.bezierCurveTo(-s * 1.4, -s * 0.35, -s * 0.85, -s * 1.4, 0, -s * 0.42);
+    ctx.bezierCurveTo(s * 0.85, -s * 1.4, s * 1.4, -s * 0.35, 0, s * 0.65);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function spawnFirework(x, y, count, big) {
+    const colors = ['#ffe08a', '#ff4d94', '#ff9ec8', '#ffffff', '#ffb067', '#d896ff'];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (big ? 1.8 : 1.0) + Math.random() * (big ? 6.0 : 3.8);
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (big ? 1.4 : 0.6),
+        life: 1.0,
+        decay: (big ? 0.009 : 0.014) + Math.random() * 0.012,
+        r: (big ? 2.2 : 1.6) + Math.random() * 3.0,
+        type: Math.random() < 0.28 ? 'heart' : 'spark',
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function spawnShooter(vw, vh) {
+    shooters.push({
+      x: vw * (0.2 + Math.random() * 0.78),
+      y: vh * (0.04 + Math.random() * 0.32),
+      vx: -9 - Math.random() * 5,
+      vy: 3.2 + Math.random() * 2.5,
+      life: 1.0
+    });
+  }
+
+  // Interactive glitter trail on mouse/touch move
+  let lastTrail = 0;
+  window.addEventListener('pointermove', (e) => {
+    const now = performance.now();
+    if (now - lastTrail < 36) return;
+    lastTrail = now;
+    particles.push({
+      x: e.clientX,
+      y: e.clientY,
+      vx: (Math.random() - 0.5) * 0.9,
+      vy: -0.4 - Math.random() * 0.8,
+      life: 0.9,
+      decay: 0.025,
+      r: 1.5 + Math.random() * 2.0,
+      type: Math.random() < 0.2 ? 'heart' : 'spark',
+      color: Math.random() < 0.5 ? '#ffe08a' : '#ff85ba'
+    });
+  });
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (fxCanvas.width !== w || fxCanvas.height !== h) {
+      fxCanvas.width = w;
+      fxCanvas.height = h;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  let lastShooterTime = performance.now();
+  let finaleCelebration = false;
+  let lastFinaleBurst = 0;
+
+  function renderFx(now) {
+    requestAnimationFrame(renderFx);
+    resizeFx();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const t = now * 0.001;
+
+    // 1) Rich midnight-plum velvet base
+    const bg = ctx.createRadialGradient(vw * 0.5, vh * 0.3, 10, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.95);
+    bg.addColorStop(0, '#320d42');
+    bg.addColorStop(0.45, '#170624');
+    bg.addColorStop(1, '#07020d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // 2) Flowing luminous silk aurora ribbons
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let r = 0; r < 3; r++) {
+      ctx.beginPath();
+      const baseY = vh * (0.24 + r * 0.26);
+      ctx.moveTo(0, baseY);
+      for (let x = 0; x <= vw; x += Math.max(24, vw / 28)) {
+        const y = baseY + Math.sin(x * 0.0038 + t * (0.6 + r * 0.22) + r * 2.1) * (42 + r * 14);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(vw, vh);
+      ctx.lineTo(0, vh);
+      ctx.closePath();
+      const rGrad = ctx.createLinearGradient(0, baseY - 60, 0, baseY + 140);
+      if (r === 0) {
+        rGrad.addColorStop(0, 'rgba(255, 70, 155, 0.16)');
+        rGrad.addColorStop(1, 'rgba(255, 70, 155, 0)');
+      } else if (r === 1) {
+        rGrad.addColorStop(0, 'rgba(255, 195, 95, 0.13)');
+        rGrad.addColorStop(1, 'rgba(255, 195, 95, 0)');
+      } else {
+        rGrad.addColorStop(0, 'rgba(175, 95, 255, 0.14)');
+        rGrad.addColorStop(1, 'rgba(175, 95, 255, 0)');
+      }
+      ctx.fillStyle = rGrad;
+      ctx.fill();
+    }
+
+    // 3) Huge dreamy luxury bokeh circles
+    for (let i = 0; i < bokeh.length; i++) {
+      const b = bokeh[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      if (b.y < -0.15) { b.y = 1.15; b.x = Math.random(); }
+      if (b.x < -0.15) b.x = 1.15;
+      if (b.x > 1.15) b.x = -0.15;
+
+      const bx = b.x * vw;
+      const by = b.y * vh;
+      const pulse = 0.78 + 0.22 * Math.sin(t * 1.4 + b.phase);
+      const rad = b.r * pulse;
+      const [cr, cg, cb] = b.color;
+      const g = ctx.createRadialGradient(bx, by, rad * 0.1, bx, by, rad);
+      g.addColorStop(0, `rgba(${cr},${cg},${cb},${b.alpha * 1.3})`);
+      g.addColorStop(0.65, `rgba(${cr},${cg},${cb},${b.alpha * 0.45})`);
+      g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bx, by, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 4) Glittering diamond stars
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
+      ctx.globalAlpha = tw;
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x * vw, s.y * vh, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 5) Shooting stars
+    if (now - lastShooterTime > 2800) {
+      lastShooterTime = now;
+      spawnShooter(vw, vh);
+    }
+    for (let i = shooters.length - 1; i >= 0; i--) {
+      const sh = shooters[i];
+      sh.x += sh.vx;
+      sh.y += sh.vy;
+      sh.life -= 0.022;
+      if (sh.life <= 0) { shooters.splice(i, 1); continue; }
+      const sg = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 9, sh.y - sh.vy * 9);
+      sg.addColorStop(0, `rgba(255, 245, 210, ${sh.life})`);
+      sg.addColorStop(0.4, `rgba(255, 130, 190, ${sh.life * 0.6})`);
+      sg.addColorStop(1, 'rgba(255, 130, 190, 0)');
+      ctx.strokeStyle = sg;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(sh.x, sh.y);
+      ctx.lineTo(sh.x - sh.vx * 9, sh.y - sh.vy * 9);
+      ctx.stroke();
+    }
+
+    // 6) Periodic celebratory golden fireworks on final VIP ticket screen
+    if (finaleCelebration && now - lastFinaleBurst > 1350) {
+      lastFinaleBurst = now;
+      spawnFirework(vw * (0.14 + Math.random() * 0.72), vh * (0.12 + Math.random() * 0.4), 32, true);
+    }
+
+    // 7) Firework sparks & hearts
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.04;
+      p.vx *= 0.975;
+      p.vy *= 0.975;
+      p.life -= p.decay;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      if (p.type === 'heart') {
+        drawHeart(p.x, p.y, p.r * 3.8 * p.life, p.color, p.life);
+      } else {
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+  requestAnimationFrame(renderFx);
+
+  // =========================================================================
+  // 3. SOFT HARP / CELESTA CHIMES
+  // =========================================================================
+  let audioCtx = null;
+  const NOTES = [523.25, 659.25, 783.99, 880.00, 1046.50];
+
+  function playChime(idx, isFinale) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const freqs = isFinale ? [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51] : [NOTES[idx % NOTES.length], NOTES[idx % NOTES.length] * 1.5];
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.06);
+        g.gain.setValueAtTime(0.0001, now + i * 0.06);
+        g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.06 + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + (isFinale ? 2.2 : 1.0));
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + (isFinale ? 2.3 : 1.1));
+      });
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // 4. INTERACTIVE FLOW
+  // =========================================================================
+  const cardShell = document.getElementById('cardShell');
+  const introView = document.getElementById('introView');
+  const stepView = document.getElementById('stepView');
+  const summaryView = document.getElementById('summaryView');
+  const startBtn = document.getElementById('startBtn');
+  const stepCounter = document.getElementById('stepCounter');
+  const progressFill = document.getElementById('progressFill');
+  const qTitle = document.getElementById('qTitle');
+  const qSub = document.getElementById('qSub');
+  const stepBody = document.getElementById('stepBody');
+  const reactionNote = document.getElementById('reactionNote');
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const ticketTitle = document.getElementById('ticketTitle');
+  const ticketRows = document.getElementById('ticketRows');
+  const sendTgBtn = document.getElementById('sendTgBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const toast = document.getElementById('toast');
+
+  function formatIsoDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatHumanDate(iso) {
+    if (!iso) return '—';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+  }
+
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const state = {
+    step: 0,
+    planId: '',
+    planLabel: '',
+    detail1: '',
+    detail2: '',
+    dateIso: formatIsoDate(tomorrow),
+    timeVal: '19:00',
+    place: ''
+  };
+
+  function getPlan() {
+    return MAIN_PLANS.find(p => p.id === state.planId) || MAIN_PLANS[0];
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function setReaction(text) {
+    if (text) {
+      reactionNote.textContent = text;
+      reactionNote.classList.add('show');
+    } else {
+      reactionNote.textContent = '';
+      reactionNote.classList.remove('show');
+    }
+  }
+
+  function updateNextEnabled() {
+    if (state.step === 0) nextBtn.disabled = !state.planId;
+    else if (state.step === 1) nextBtn.disabled = !state.detail1;
+    else if (state.step === 2) nextBtn.disabled = !state.detail2;
+    else if (state.step === 3) nextBtn.disabled = !(state.dateIso && state.timeVal);
+    else if (state.step === 4) nextBtn.disabled = !state.place.trim();
+  }
+
+  function switchView(fn) {
+    cardShell.classList.add('switching');
+    setTimeout(() => {
+      fn();
+      cardShell.classList.remove('switching');
+    }, 240);
+  }
+
+  function makeOptionButton(label, isSelected, onClick) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt-btn' + (isSelected ? ' selected' : '');
+    const span = document.createElement('span');
+    span.textContent = label;
+    const chk = document.createElement('span');
+    chk.className = 'opt-check';
+    chk.textContent = isSelected ? '✓' : '';
+    btn.appendChild(span);
+    btn.appendChild(chk);
+    btn.addEventListener('click', (e) => {
+      onClick(e, btn);
+    });
+    return btn;
+  }
+
+  function markSelected(container, targetBtn) {
+    container.querySelectorAll('.opt-btn').forEach(b => {
+      const sel = b === targetBtn;
+      b.classList.toggle('selected', sel);
+      const chk = b.querySelector('.opt-check');
+      if (chk) chk.textContent = sel ? '✓' : '';
+    });
+  }
+
+  function renderStep() {
+    finaleCelebration = false;
+    stepCounter.textContent = `${state.step + 1} / 5`;
+    progressFill.style.width = `${((state.step + 1) / 5) * 100}%`;
+    backBtn.disabled = state.step === 0;
+    nextBtn.textContent = state.step === 4 ? 'Создать наш билет 💌' : 'Дальше ✨';
+    stepBody.innerHTML = '';
+    setReaction('');
+
+    if (state.step === 0) {
+      qTitle.textContent = 'Какой будет наша первая встреча, Ягонам?';
+      qSub.textContent = 'Выбери формат — следующие вопросы подстроятся под твой выбор ✨';
+      const wrap = document.createElement('div');
+      wrap.className = 'options';
+      MAIN_PLANS.forEach(p => {
+        const btn = makeOptionButton(p.label, state.planId === p.id, (e, el) => {
+          if (state.planId !== p.id) { state.detail1 = ''; state.detail2 = ''; }
+          state.planId = p.id;
+          state.planLabel = p.label;
+          markSelected(wrap, el);
+          setReaction(p.react);
+          updateNextEnabled();
+          playChime(0, false);
+          spawnFirework(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 34, true);
+        });
+        wrap.appendChild(btn);
+      });
+      stepBody.appendChild(wrap);
+    } else if (state.step === 1) {
+      const cfg = getPlan().step2;
+      qTitle.textContent = cfg.title;
+      qSub.textContent = cfg.sub;
+      const wrap = document.createElement('div');
+      wrap.className = 'options';
+
+      let customInput = null;
+      cfg.options.forEach(opt => {
+        const btn = makeOptionButton(opt.text, state.detail1 === opt.text, (e, el) => {
+          state.detail1 = opt.text;
+          if (customInput) customInput.value = '';
+          markSelected(wrap, el);
+          setReaction(opt.react);
+          updateNextEnabled();
+          playChime(1, false);
+          spawnFirework(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 30, false);
+        });
+        wrap.appendChild(btn);
+      });
+      stepBody.appendChild(wrap);
+
+      if (cfg.allowCustom) {
+        const cw = document.createElement('div');
+        cw.className = 'custom-wrap';
+        customInput = document.createElement('input');
+        customInput.type = 'text';
+        customInput.className = 'styled-input';
+        customInput.placeholder = cfg.customPlaceholder;
+        const isPreset = cfg.options.some(o => o.text === state.detail1);
+        if (!isPreset && state.detail1) customInput.value = state.detail1;
+        customInput.addEventListener('input', () => {
+          const v = customInput.value.trim();
+          if (v) {
+            state.detail1 = v;
+            markSelected(wrap, null);
+            setReaction('Записал твоё пожелание, Ягонам ✨');
+          } else if (!wrap.querySelector('.opt-btn.selected')) {
+            state.detail1 = '';
+          }
+          updateNextEnabled();
+        });
+        cw.appendChild(customInput);
+        stepBody.appendChild(cw);
+      }
+    } else if (state.step === 2) {
+      const cfg = getPlan().step3;
+      qTitle.textContent = cfg.title;
+      qSub.textContent = cfg.sub;
+      const wrap = document.createElement('div');
+      wrap.className = 'options';
+      cfg.options.forEach(opt => {
+        const btn = makeOptionButton(opt.text, state.detail2 === opt.text, (e, el) => {
+          state.detail2 = opt.text;
+          markSelected(wrap, el);
+          setReaction(opt.react);
+          updateNextEnabled();
+          playChime(2, false);
+          spawnFirework(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 32, false);
+        });
+        wrap.appendChild(btn);
+      });
+      stepBody.appendChild(wrap);
+    } else if (state.step === 3) {
+      qTitle.textContent = 'Когда состоится наша первая встреча?';
+      qSub.textContent = 'Выбери день и время, которые удобны именно тебе 📅';
+
+      const sec = document.createElement('div');
+      sec.className = 'picker-section';
+
+      const dBlock = document.createElement('div');
+      const dLabel = document.createElement('label');
+      dLabel.className = 'field-label';
+      dLabel.textContent = 'Дата встречи';
+      dBlock.appendChild(dLabel);
+
+      const dChips = document.createElement('div');
+      dChips.className = 'chip-row';
+      const dateInput = document.createElement('input');
+      dateInput.type = 'date';
+      dateInput.className = 'styled-input';
+      dateInput.value = state.dateIso;
+
+      [
+        { label: 'Сегодня', offset: 0 },
+        { label: 'Завтра', offset: 1 },
+        { label: 'Послезавтра', offset: 2 },
+        { label: 'Через 3 дня', offset: 3 }
+      ].forEach(qd => {
+        const d = new Date();
+        d.setDate(d.getDate() + qd.offset);
+        const iso = formatIsoDate(d);
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'chip-btn' + (state.dateIso === iso ? ' active' : '');
+        cb.textContent = qd.label;
+        cb.addEventListener('click', (e) => {
+          state.dateIso = iso;
+          dateInput.value = iso;
+          dChips.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+          cb.classList.add('active');
+          setReaction(`Считаю минуты до ${formatHumanDate(iso)} ✨`);
+          updateNextEnabled();
+          playChime(3, false);
+          spawnFirework(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 20, false);
+        });
+        dChips.appendChild(cb);
+      });
+
+      dateInput.addEventListener('change', () => {
+        state.dateIso = dateInput.value;
+        dChips.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+        if (state.dateIso) setReaction(`Прекрасный день — ${formatHumanDate(state.dateIso)} ✨`);
+        updateNextEnabled();
+      });
+
+      dBlock.appendChild(dChips);
+      dBlock.appendChild(dateInput);
+      sec.appendChild(dBlock);
+
+      const tBlock = document.createElement('div');
+      const tLabel = document.createElement('label');
+      tLabel.className = 'field-label';
+      tLabel.textContent = 'Время';
+      tBlock.appendChild(tLabel);
+
+      const tChips = document.createElement('div');
+      tChips.className = 'chip-row';
+      const timeInput = document.createElement('input');
+      timeInput.type = 'time';
+      timeInput.className = 'styled-input';
+      timeInput.value = state.timeVal;
+
+      ['16:00', '18:00', '19:00', '20:30'].forEach(tm => {
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'chip-btn' + (state.timeVal === tm ? ' active' : '');
+        cb.textContent = tm;
+        cb.addEventListener('click', (e) => {
+          state.timeVal = tm;
+          timeInput.value = tm;
+          tChips.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+          cb.classList.add('active');
+          updateNextEnabled();
+          playChime(4, false);
+          spawnFirework(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 20, false);
+        });
+        tChips.appendChild(cb);
+      });
+
+      timeInput.addEventListener('change', () => {
+        state.timeVal = timeInput.value;
+        tChips.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+        updateNextEnabled();
+      });
+
+      tBlock.appendChild(tChips);
+      tBlock.appendChild(timeInput);
+      sec.appendChild(tBlock);
+
+      stepBody.appendChild(sec);
+    } else if (state.step === 4) {
+      qTitle.textContent = 'Где встретимся впервые, Лолаам? 📍';
+      qSub.textContent = 'Выбери, где тебе спокойнее и удобнее, или напиши своё место';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'options';
+
+      const placeInput = document.createElement('input');
+      placeInput.type = 'text';
+      placeInput.className = 'styled-input';
+      placeInput.placeholder = 'Напиши конкретное место, кафе или адрес...';
+
+      const quickPlaces = [
+        { text: 'Заеду за тобой к дому 🚗', react: 'Приеду вовремя и буду ждать тебя 🚗✨' },
+        { text: 'В красивом месте в центре города ✨', react: 'Идеальное место для нашей первой встречи ✨' },
+        { text: 'В тихом уютном кафе / парке 🌷', react: 'Спокойно, красиво и очень уютно 🌷' },
+        { text: 'Сюрприз — выбери лучшее место сам 🎁', react: 'Подберу самое красивое место для тебя, Ягонам 🎁' }
+      ];
+
+      quickPlaces.forEach(qp => {
+        const btn = makeOptionButton(qp.text, state.place === qp.text, (e, el) => {
+          state.place = qp.text;
+          placeInput.value = '';
+          markSelected(wrap, el);
+          setReaction(qp.react);
+          updateNextEnabled();
+          playChime(4, false);
+          spawnFirework(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 32, true);
+        });
+        wrap.appendChild(btn);
+      });
+
+      const cw = document.createElement('div');
+      cw.className = 'custom-wrap';
+      const isQuick = quickPlaces.some(q => q.text === state.place);
+      if (!isQuick && state.place) placeInput.value = state.place;
+      placeInput.addEventListener('input', () => {
+        const v = placeInput.value.trim();
+        if (v) {
+          state.place = v;
+          markSelected(wrap, null);
+          setReaction(`Договорились! Встречаемся здесь: ${v} ✨`);
+        } else if (!wrap.querySelector('.opt-btn.selected')) {
+          state.place = '';
+        }
+        updateNextEnabled();
+      });
+      cw.appendChild(placeInput);
+
+      stepBody.appendChild(wrap);
+      stepBody.appendChild(cw);
+    }
+
+    updateNextEnabled();
+  }
+
+  function buildTelegramMessage() {
+    const plan = getPlan();
+    return [
+      '✨ Наша первая встреча (VIP Билет №001):',
+      '',
+      `💫 Формат: ${state.planLabel}`,
+      `🌷 ${plan.step2.short}: ${state.detail1}`,
+      `💖 ${plan.step3.short}: ${state.detail2}`,
+      `📅 Дата: ${formatHumanDate(state.dateIso)}`,
+      `⏰ Время: ${state.timeVal}`,
+      `📍 Место: ${state.place}`
+    ].join('\n');
+  }
+
+  function showSummary() {
+    stepView.style.display = 'none';
+    summaryView.style.display = 'block';
+    finaleCelebration = true;
+
+    const plan = getPlan();
+    ticketTitle.textContent = state.planLabel;
+    ticketRows.innerHTML = '';
+
+    [
+      [plan.step2.short, state.detail1],
+      [plan.step3.short, state.detail2],
+      ['Дата', formatHumanDate(state.dateIso)],
+      ['Время', state.timeVal],
+      ['Место', state.place]
+    ].forEach(([k, v]) => {
+      const r = document.createElement('div');
+      r.className = 't-row';
+      const ke = document.createElement('span');
+      ke.className = 't-key';
+      ke.textContent = k;
+      const ve = document.createElement('span');
+      ve.className = 't-val';
+      ve.textContent = v || '—';
+      r.appendChild(ke);
+      r.appendChild(ve);
+      ticketRows.appendChild(r);
+    });
+
+    const msg = buildTelegramMessage();
+    sendTgBtn.href = `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(msg)}`;
+
+    playChime(4, true);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        spawnFirework(vw * (0.14 + Math.random() * 0.72), vh * (0.14 + Math.random() * 0.42), 42, true);
+      }, i * 200);
+    }
+  }
+
+  startBtn.addEventListener('click', (e) => {
+    playChime(4, true);
+    spawnFirework(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 45, true);
+    switchView(() => {
+      introView.style.display = 'none';
+      stepView.style.display = 'block';
+      renderStep();
+    });
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (nextBtn.disabled) return;
+    if (state.step < 4) {
+      switchView(() => {
+        state.step++;
+        renderStep();
+      });
+    } else {
+      switchView(showSummary);
+    }
+  });
+
+  backBtn.addEventListener('click', () => {
+    if (state.step === 0) return;
+    switchView(() => {
+      state.step--;
+      renderStep();
+    });
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = buildTelegramMessage();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Билет скопирован 💌')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Билет скопирован 💌');
+    } catch (_) {
+      showToast('Скопируй текст вручную');
+    }
+    document.body.removeChild(ta);
+  }
+
+  restartBtn.addEventListener('click', () => {
+    switchView(() => {
+      finaleCelebration = false;
+      state.step = 0;
+      summaryView.style.display = 'none';
+      stepView.style.display = 'block';
+      renderStep();
+    });
+  });
+})();
+</script>
+</body>
+</html>
