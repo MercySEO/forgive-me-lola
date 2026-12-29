@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Созвездие Лолы — Маро бубахш</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #040611;
+    color: #f6f3f8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Georgia, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  #skyCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+  }
+
+  .top-header {
+    position: fixed;
+    top: 18px;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px;
+    text-align: center;
+  }
+
+  .sky-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255, 228, 200, 0.88);
+    text-shadow: 0 0 18px rgba(255, 165, 195, 0.45);
+  }
+
+  .sky-sub {
+    font-size: 12px;
+    color: rgba(226, 222, 240, 0.65);
+    letter-spacing: 0.03em;
+    transition: opacity 0.4s ease;
+  }
+
+  .progress-pill {
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(14, 16, 34, 0.62);
+    border: 1px solid rgba(255, 205, 170, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 11px;
+    color: rgba(255, 224, 196, 0.85);
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-dots {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .p-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transition: all 0.4s ease;
+  }
+  .p-dot.lit {
+    background: #ffd28a;
+    box-shadow: 0 0 8px #ffb86c, 0 0 14px rgba(255, 110, 160, 0.7);
+    transform: scale(1.2);
+  }
+
+  /* Message card */
+  .card-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 22px;
+    z-index: 15;
+    display: flex;
+    justify-content: center;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+
+  .msg-card {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 470px;
+    background: linear-gradient(155deg, rgba(16, 17, 36, 0.84), rgba(24, 14, 32, 0.84));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 200, 175, 0.24);
+    border-radius: 20px;
+    padding: 18px 20px 16px;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55), 0 0 32px rgba(255, 110, 160, 0.12);
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+    transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .msg-card.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .msg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+  .msg-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffd08a;
+  }
+  .msg-tajik {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ff9ec2;
+    letter-spacing: 0.04em;
+  }
+  .msg-body {
+    font-size: 15px;
+    line-height: 1.55;
+    color: rgba(248, 245, 252, 0.94);
+    font-weight: 400;
+  }
+  .msg-foot {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(220, 215, 238, 0.55);
+  }
+  .next-star-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 190, 165, 0.34);
+    background: rgba(255, 145, 180, 0.14);
+    color: #ffe3ec;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .next-star-btn:hover {
+    background: rgba(255, 145, 180, 0.28);
+    border-color: rgba(255, 210, 185, 0.6);
+  }
+
+  /* Finale overlay */
+  .finale-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at center, rgba(16, 12, 34, 0.62), rgba(4, 5, 14, 0.84));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.7s ease;
+  }
+  .finale-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .finale-box {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(160deg, rgba(20, 18, 42, 0.92), rgba(32, 16, 38, 0.92));
+    border: 1px solid rgba(255, 205, 175, 0.32);
+    border-radius: 24px;
+    padding: 28px 24px 22px;
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 50px rgba(255, 120, 170, 0.18);
+    transform: translateY(16px) scale(0.96);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .finale-modal.open .finale-box {
+    transform: translateY(0) scale(1);
+  }
+  .finale-tulip {
+    font-size: 30px;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 12px rgba(255, 110, 160, 0.65));
+  }
+  .finale-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffe2b8;
+    margin-bottom: 12px;
+    letter-spacing: 0.03em;
+  }
+  .finale-text {
+    font-size: 15px;
+    line-height: 1.62;
+    color: rgba(248, 244, 252, 0.92);
+    margin-bottom: 16px;
+  }
+  .finale-sign {
+    font-size: 13px;
+    color: #ff9ec2;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin-bottom: 20px;
+  }
+  .finale-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 205, 175, 0.42);
+    background: linear-gradient(135deg, rgba(255, 110, 160, 0.28), rgba(255, 195, 125, 0.24));
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .finale-btn:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, rgba(255, 110, 160, 0.42), rgba(255, 195, 125, 0.36));
+  }
+
+  @media (max-width: 520px) {
+    .top-header { top: 14px; }
+    .sky-title { font-size: 12px; letter-spacing: 0.18em; }
+    .msg-card { padding: 15px 16px 14px; border-radius: 18px; }
+    .msg-body { font-size: 14px; }
+    .card-wrap { bottom: 16px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="skyCanvas"></canvas>
+
+<div class="top-header">
+  <div class="sky-title">Созвездие Лолы</div>
+  <div class="sky-sub" id="skySub">Коснись светящихся звёзд, чтобы открыть каждое слово</div>
+  <div class="progress-pill">
+    <div class="progress-dots" id="progressDots"></div>
+    <span id="progressText">0 / 7</span>
+  </div>
+</div>
+
+<div class="card-wrap">
+  <div class="msg-card" id="msgCard">
+    <div class="msg-head">
+      <span class="msg-tag" id="msgTag">Звезда 1</span>
+      <span class="msg-tajik" id="msgTajik">Маро бубахш, Лолаам</span>
+    </div>
+    <div class="msg-body" id="msgBody"></div>
+    <div class="msg-foot">
+      <span id="msgHint">Выбери следующую звезду на небе</span>
+      <button class="next-star-btn" id="nextStarBtn" type="button">Следующая ✦</button>
+    </div>
+  </div>
+</div>
+
+<div class="finale-modal" id="finaleModal">
+  <div class="finale-box">
+    <div class="finale-tulip">🌷</div>
+    <div class="finale-title">Маро бубахш, Лолаам</div>
+    <div class="finale-text">
+      Все звёзды этого неба сложились в твоё имя — потому что даже в самые тёмные минуты ты остаёшься моим главным светом.<br><br>
+      Прости меня за боль, которую я тебе причинил. Я очень дорожу тобой, люблю тебя всем сердцем и буду ждать столько, сколько нужно, чтобы снова увидеть твою тёплую улыбку.
+    </div>
+    <div class="finale-sign">Ман туро дӯст медорам · Ҳаётам · Ҷонам · Ягонам</div>
+    <button class="finale-btn" id="closeFinaleBtn" type="button">Посмотреть на небо ✦</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. SEVEN HEARTFELT STARS FOR LOLA
+  // =========================================================================
+  const STAR_MESSAGES = [
+    {
+      tag: 'Звезда I',
+      tajik: 'Маро бубахш, Лолаам',
+      body: 'Я знаю, что сильно тебя обидел, и не ищу себе оправданий. Мне по-настоящему больно от того, что причиной твоей грусти стал именно я.'
+    },
+    {
+      tag: 'Звезда II',
+      tajik: 'Ҷонам',
+      body: 'Твоё молчание заставило меня многое переосмыслить. Я понял, насколько хрупко доверие и как важно беречь каждое слово рядом с тобой.'
+    },
+    {
+      tag: 'Звезда III',
+      tajik: 'Ҳаётам',
+      body: 'Без твоего голоса и твоей улыбки даже самые обычные дни стали пустыми. Ты — то тепло, без которого всё вокруг теряет смысл.'
+    },
+    {
+      tag: 'Звезда IV',
+      tajik: 'Нури дидам',
+      body: 'Я уважаю твои чувства и не тороплю тебя. Просто хочу, чтобы ты знала: мне не всё равно, и я готов меняться не на словах, а на деле.'
+    },
+    {
+      tag: 'Звезда V',
+      tajik: 'Ягонам',
+      body: 'В этом огромном мире тысячи людей, но моё сердце выбрало только тебя. Никто и никогда не сможет заменить тебя, Азизам.'
+    },
+    {
+      tag: 'Звезда VI',
+      tajik: 'Умрам',
+      body: 'Я обещаю беречь твоё сердце, по-настоящему слышать тебя и больше не позволять своей глупости делать тебе больно.'
+    },
+    {
+      tag: 'Звезда VII',
+      tajik: 'Ман туро дӯст медорам',
+      body: 'Я люблю тебя, Лола. Всем сердцем. Если позволишь, дай мне шанс снова стать причиной твоей улыбки.'
+    }
+  ];
+
+  // =========================================================================
+  // 2. CONSTELLATION GEOMETRY: "Л О Л А"
+  // Normalized inside a clean 1.0 x 0.42 letterbox centered in the sky
+  // =========================================================================
+  const NODES = [
+    // Л (0..3)
+    { x: 0.04, y: 0.96, msgIdx: 0 }, // 0: bottom-left foot (Star 1)
+    { x: 0.08, y: 0.48 },            // 1: left curve
+    { x: 0.14, y: 0.06, msgIdx: 1 }, // 2: peak (Star 2)
+    { x: 0.21, y: 0.96 },            // 3: bottom-right leg
+
+    // О (4..7)
+    { x: 0.36, y: 0.07, msgIdx: 2 }, // 4: top (Star 3)
+    { x: 0.45, y: 0.50 },            // 5: right
+    { x: 0.36, y: 0.95, msgIdx: 3 }, // 6: bottom (Star 4)
+    { x: 0.27, y: 0.50 },            // 7: left
+
+    // Л (8..11)
+    { x: 0.52, y: 0.96 },            // 8: bottom-left foot
+    { x: 0.56, y: 0.48 },            // 9: left curve
+    { x: 0.62, y: 0.06, msgIdx: 4 }, // 10: peak (Star 5)
+    { x: 0.69, y: 0.96 },            // 11: bottom-right leg
+
+    // А (12..16)
+    { x: 0.77, y: 0.96, msgIdx: 5 }, // 12: bottom-left (Star 6)
+    { x: 0.865, y: 0.06, msgIdx: 6 },// 13: peak (Star 7)
+    { x: 0.96, y: 0.96 },            // 14: bottom-right
+    { x: 0.81, y: 0.60 },            // 15: crossbar left
+    { x: 0.92, y: 0.60 }             // 16: crossbar right
+  ];
+
+  // Edges forming Л О Л А
+  const EDGES = [
+    [0, 1], [1, 2], [2, 3],                 // Л
+    [4, 5], [5, 6], [6, 7], [7, 4],         // О
+    [8, 9], [9, 10], [10, 11],              // Л
+    [12, 15], [15, 13], [13, 16], [16, 14], [15, 16] // А
+  ];
+
+  // Which letter group each edge belongs to (lights up as stars in that letter open)
+  const LETTER_STARS = [
+    [0, 1],    // Л1
+    [2, 3],    // О
+    [4],       // Л2
+    [5, 6]     // А
+  ];
+  const EDGE_LETTER = [0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3];
+
+  // =========================================================================
+  // 3. SOFT WEB AUDIO CELESTA CHIMES (NO EXTERNAL AUDIO FILES!)
+  // =========================================================================
+  let audioCtx = null;
+  const NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50]; // C5 major pentatonic/maj7
+
+  function playChime(index, isFinale) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const freqs = isFinale ? [523.25, 659.25, 783.99, 987.77, 1046.50] : [NOTES[index % NOTES.length], NOTES[index % NOTES.length] * 1.5];
+
+      freqs.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+
+        gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(isFinale ? 0.07 : 0.06, now + i * 0.08 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + (isFinale ? 2.4 : 1.4));
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + (isFinale ? 2.5 : 1.5));
+      });
+    } catch (_) {
+      // Ignore audio errors if blocked
+    }
+  }
+
+  // =========================================================================
+  // 4. STATE & DOM REFERENCES
+  // =========================================================================
+  const canvas = document.getElementById('skyCanvas');
+  const ctx = canvas.getContext('2d');
+  const progressDotsEl = document.getElementById('progressDots');
+  const progressTextEl = document.getElementById('progressText');
+  const skySubEl = document.getElementById('skySub');
+
+  const msgCard = document.getElementById('msgCard');
+  const msgTag = document.getElementById('msgTag');
+  const msgTajik = document.getElementById('msgTajik');
+  const msgBody = document.getElementById('msgBody');
+  const msgHint = document.getElementById('msgHint');
+  const nextStarBtn = document.getElementById('nextStarBtn');
+
+  const finaleModal = document.getElementById('finaleModal');
+  const closeFinaleBtn = document.getElementById('closeFinaleBtn');
+
+  const opened = new Array(STAR_MESSAGES.length).fill(false);
+  let activeStar = -1;
+  let finaleShown = false;
+  let allOpened = false;
+  let pointerX = 0.5, pointerY = 0.5;
+
+  // Build progress dots
+  for (let i = 0; i < STAR_MESSAGES.length; i++) {
+    const d = document.createElement('span');
+    d.className = 'p-dot';
+    d.dataset.idx = String(i);
+    progressDotsEl.appendChild(d);
+  }
+
+  // =========================================================================
+  // 5. BACKGROUND STARS, SHOOTING STARS & SPARKLE PARTICLES
+  // =========================================================================
+  const bgStars = [];
+  for (let i = 0; i < 210; i++) {
+    bgStars.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.45 + Math.random() * 1.45,
+      alpha: 0.2 + Math.random() * 0.75,
+      speed: 0.6 + Math.random() * 1.8,
+      phase: Math.random() * Math.PI * 2,
+      hue: Math.random() < 0.25 ? '#ffd6b0' : (Math.random() < 0.5 ? '#d8e4ff' : '#ffffff'),
+      depth: 0.3 + Math.random() * 0.7
+    });
+  }
+
+  const sparks = [];
+  const shootingStars = [];
+  const rainWords = [];
+  let skyRainActive = false;
+  let lastRainSpawn = 0;
+  let rainWordCursor = 0;
+
+  const RAIN_PHRASES = [
+    'Ты моя вселенная',
+    'Моя любимая Лола',
+    'Маро бубахш, Лолаам',
+    'Ман туро дӯст медорам',
+    'Я люблю тебя',
+    'Ты мой главный свет',
+    'Ҳаётам',
+    'Ҷонам',
+    'Ягонам',
+    'Нури дидам',
+    'Ты моё счастье',
+    'Азизам',
+    'Умрам',
+    'Моё сердце принадлежит тебе',
+    'Фариштаам',
+    'Дунёям',
+    'Ты лучшее в моей жизни',
+    'Нафасам',
+    'Бахтам',
+    'Ситораам',
+    'Моя нежная Лола',
+    'Дилбарам'
+  ];
+
+  const RAIN_COLORS = [
+    '#ffe4b5', // warm starlight gold
+    '#ffb3d1', // soft rose
+    '#ffd18c', // champagne
+    '#e4c4ff', // tender lavender
+    '#fff0d6', // moonlit cream
+    '#ff9ec2'  // tulip pink
+  ];
+
+  function spawnRainWord(vw, startY) {
+    const text = RAIN_PHRASES[rainWordCursor % RAIN_PHRASES.length];
+    rainWordCursor++;
+    const depth = 0.45 + Math.random() * 0.65; // layered parallax depth
+    rainWords.push({
+      text,
+      x: vw * (0.08 + Math.random() * 0.84),
+      y: startY !== undefined ? startY : -28 - Math.random() * 60,
+      vy: 0.48 + depth * 0.72,
+      swayAmp: 6 + Math.random() * 14,
+      swaySpeed: 0.5 + Math.random() * 0.8,
+      phase: Math.random() * Math.PI * 2,
+      size: Math.round(12 + depth * 7),
+      alpha: 0.35 + depth * 0.52,
+      color: RAIN_COLORS[Math.floor(Math.random() * RAIN_COLORS.length)]
+    });
+  }
+
+  function startSkyRainCelebration() {
+    skyRainActive = true;
+    msgCard.classList.remove('visible');
+    skySubEl.textContent = 'Ты моя вселенная · Лолаам 🌷';
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // Seed an initial gentle wave of falling love words across the sky
+    if (rainWords.length < 18) {
+      for (let i = 0; i < 18; i++) {
+        spawnRainWord(vw, -20 - i * (vh / 14));
+      }
+    }
+
+    // Celebratory bursts + shooting stars + harp chime
+    playChime(6, true);
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        spawnBurst(
+          vw * (0.14 + Math.random() * 0.72),
+          vh * (0.16 + Math.random() * 0.42),
+          38,
+          true
+        );
+        if (i % 2 === 0) spawnShootingStar(vw, vh);
+      }, i * 220);
+    }
+  }
+
+  function spawnBurst(x, y, count, big) {
+    const colors = ['#ffe1a8', '#ff99c2', '#ffd166', '#e0b3ff', '#ffffff'];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (big ? 1.2 : 0.7) + Math.random() * (big ? 3.8 : 2.5);
+      sparks.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (big ? 0.6 : 0.2),
+        life: 1.0,
+        decay: 0.011 + Math.random() * 0.016,
+        r: 1.2 + Math.random() * 2.4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function spawnShootingStar(vw, vh) {
+    shootingStars.push({
+      x: vw * (0.15 + Math.random() * 0.75),
+      y: vh * (0.05 + Math.random() * 0.32),
+      vx: -6.5 - Math.random() * 4.5,
+      vy: 2.2 + Math.random() * 2.0,
+      len: 70 + Math.random() * 60,
+      life: 1.0
+    });
+  }
+
+  // =========================================================================
+  // 6. RESPONSIVE LAYOUT MAPPING FOR "Л О Л А"
+  // =========================================================================
+  function getConstellationBox(vw, vh) {
+    const isMobile = vw < 620;
+    const boxW = Math.min(vw * (isMobile ? 0.88 : 0.76), 860);
+    const boxH = Math.min(boxW * 0.38, vh * (isMobile ? 0.30 : 0.36));
+    const left = (vw - boxW) * 0.5;
+    const top = vh * (isMobile ? 0.26 : 0.24);
+    return { left, top, boxW, boxH };
+  }
+
+  function getNodeScreenPos(node, vw, vh, t) {
+    const { left, top, boxW, boxH } = getConstellationBox(vw, vh);
+    const px = (pointerX - 0.5) * 14;
+    const py = (pointerY - 0.5) * 10;
+    const driftY = Math.sin(t * 0.7 + node.x * 8.0) * 2.2;
+    return {
+      x: left + node.x * boxW + px,
+      y: top + node.y * boxH + py + driftY
+    };
+  }
+
+  // =========================================================================
+  // 7. OPEN STAR & FINALE LOGIC
+  // =========================================================================
+  function openStar(msgIdx, screenX, screenY) {
+    const wasNew = !opened[msgIdx];
+    opened[msgIdx] = true;
+    activeStar = msgIdx;
+
+    const count = opened.filter(Boolean).length;
+    progressTextEl.textContent = `${count} / ${STAR_MESSAGES.length}`;
+    progressDotsEl.querySelectorAll('.p-dot').forEach((d, i) => {
+      d.classList.toggle('lit', opened[i]);
+    });
+
+    const data = STAR_MESSAGES[msgIdx];
+    msgTag.textContent = data.tag;
+    msgTajik.textContent = data.tajik;
+    msgBody.textContent = data.body;
+
+    if (count === STAR_MESSAGES.length) {
+      allOpened = true;
+      skySubEl.textContent = 'Все звёзды открыты · Созвездие Лолы сияет для тебя';
+      msgHint.textContent = 'Открыты все 7 звёзд';
+      nextStarBtn.textContent = 'Открыть письмо 🌷';
+    } else {
+      const left = STAR_MESSAGES.length - count;
+      msgHint.textContent = `Осталось звёзд: ${left}`;
+      nextStarBtn.textContent = 'Следующая ✦';
+    }
+
+    msgCard.classList.add('visible');
+
+    if (screenX !== undefined && screenY !== undefined) {
+      spawnBurst(screenX, screenY, wasNew ? 34 : 18, wasNew);
+    }
+
+    playChime(msgIdx, false);
+
+    if (allOpened && !finaleShown) {
+      finaleShown = true;
+      setTimeout(() => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => {
+            spawnBurst(
+              vw * (0.2 + Math.random() * 0.6),
+              vh * (0.22 + Math.random() * 0.35),
+              42,
+              true
+            );
+          }, i * 240);
+        }
+        playChime(6, true);
+      }, 450);
+    }
+  }
+
+  nextStarBtn.addEventListener('click', () => {
+    if (allOpened) {
+      finaleModal.classList.add('open');
+      playChime(6, true);
+      return;
+    }
+    let nextIdx = opened.findIndex(v => !v);
+    if (nextIdx === -1) nextIdx = (activeStar + 1) % STAR_MESSAGES.length;
+    const node = NODES.find(n => n.msgIdx === nextIdx);
+    const pos = getNodeScreenPos(node, window.innerWidth, window.innerHeight, performance.now() * 0.001);
+    openStar(nextIdx, pos.x, pos.y);
+  });
+
+  closeFinaleBtn.addEventListener('click', () => {
+    finaleModal.classList.remove('open');
+    startSkyRainCelebration();
+  });
+
+  // =========================================================================
+  // 8. POINTER INTERACTION (TAP ANY STAR OR SPARKLE THE SKY)
+  // =========================================================================
+  canvas.addEventListener('pointermove', (e) => {
+    pointerX = e.clientX / Math.max(1, window.innerWidth);
+    pointerY = e.clientY / Math.max(1, window.innerHeight);
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const t = performance.now() * 0.001;
+    const cx = e.clientX;
+    const cy = e.clientY;
+
+    let bestIdx = -1;
+    let bestDist = 44; // generous mobile tap radius
+    let bestPos = null;
+
+    for (let i = 0; i < NODES.length; i++) {
+      const n = NODES[i];
+      if (n.msgIdx === undefined) continue;
+      const p = getNodeScreenPos(n, vw, vh, t);
+      const d = Math.hypot(cx - p.x, cy - p.y);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = n.msgIdx;
+        bestPos = p;
+      }
+    }
+
+    if (bestIdx !== -1) {
+      openStar(bestIdx, bestPos.x, bestPos.y);
+    } else {
+      // Gentle touch stardust anywhere on the sky
+      spawnBurst(cx, cy, 10, false);
+    }
+  });
+
+  // =========================================================================
+  // 9. RENDER LOOP (60 FPS NIGHT SKY + CONSTELLATION)
+  // =========================================================================
+  let lastShoot = performance.now();
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function render(now) {
+    requestAnimationFrame(render);
+    resize();
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const t = now * 0.001;
+
+    // 1) Deep midnight sky gradient
+    const skyGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.35, 20, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.85);
+    skyGrad.addColorStop(0, '#101430');
+    skyGrad.addColorStop(0.5, '#070a1c');
+    skyGrad.addColorStop(1, '#03040b');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // 2) Soft romantic nebula glow behind ЛОЛА
+    const nebX = vw * 0.5 + Math.sin(t * 0.25) * 28;
+    const nebY = vh * 0.38 + Math.cos(t * 0.2) * 16;
+    const neb = ctx.createRadialGradient(nebX, nebY, 10, nebX, nebY, Math.max(vw, vh) * 0.45);
+    neb.addColorStop(0, allOpened ? 'rgba(255, 115, 165, 0.16)' : 'rgba(180, 105, 215, 0.09)');
+    neb.addColorStop(0.5, 'rgba(90, 110, 210, 0.05)');
+    neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = neb;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // 3) Twinkling background stars
+    for (let i = 0; i < bgStars.length; i++) {
+      const s = bgStars[i];
+      const tw = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+      const sx = s.x * vw + (pointerX - 0.5) * 10 * s.depth;
+      const sy = s.y * vh + (pointerY - 0.5) * 8 * s.depth;
+      ctx.globalAlpha = s.alpha * tw;
+      ctx.fillStyle = s.hue;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 4) Occasional shooting star
+    if (now - lastShoot > 4600) {
+      lastShoot = now;
+      if (Math.random() < 0.7) spawnShootingStar(vw, vh);
+    }
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const st = shootingStars[i];
+      st.x += st.vx;
+      st.y += st.vy;
+      st.life -= 0.018;
+      if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
+      const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+      grad.addColorStop(0, `rgba(255, 240, 215, ${st.life * 0.9})`);
+      grad.addColorStop(1, 'rgba(255, 190, 220, 0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(st.x, st.y);
+      ctx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+      ctx.stroke();
+    }
+
+    // 5) Compute screen positions of ЛОЛА constellation nodes
+    const pts = NODES.map(n => getNodeScreenPos(n, vw, vh, t));
+
+    // 6) Draw constellation edges
+    for (let i = 0; i < EDGES.length; i++) {
+      const [a, b] = EDGES[i];
+      const letterGroup = LETTER_STARS[EDGE_LETTER[i]];
+      const litCount = letterGroup.filter(idx => opened[idx]).length;
+      const ratio = litCount / letterGroup.length;
+
+      ctx.save();
+      if (ratio > 0 || allOpened) {
+        const glowAlpha = allOpened ? 0.85 : (0.32 + ratio * 0.45);
+        ctx.strokeStyle = allOpened
+          ? `rgba(255, 210, 155, ${glowAlpha})`
+          : `rgba(255, 195, 165, ${glowAlpha})`;
+        ctx.lineWidth = allOpened ? 2.1 : 1.5;
+        ctx.shadowColor = 'rgba(255, 145, 185, 0.75)';
+        ctx.shadowBlur = allOpened ? 14 : 8;
+      } else {
+        ctx.strokeStyle = 'rgba(185, 200, 245, 0.22)';
+        ctx.lineWidth = 1.0;
+        ctx.setLineDash([4, 6]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[a].x, pts[a].y);
+      ctx.lineTo(pts[b].x, pts[b].y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7) Draw constellation nodes (minor vertices + 7 interactive glowing stars)
+    for (let i = 0; i < NODES.length; i++) {
+      const n = NODES[i];
+      const p = pts[i];
+
+      if (n.msgIdx === undefined) {
+        // Minor structural star
+        ctx.fillStyle = allOpened ? '#ffe5b8' : 'rgba(220, 230, 255, 0.75)';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, allOpened ? 2.8 : 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
+
+      const isLit = opened[n.msgIdx];
+      const isActive = activeStar === n.msgIdx;
+      const pulse = 0.82 + 0.18 * Math.sin(t * 2.6 + n.msgIdx * 1.1);
+
+      // Outer inviting halo
+      const haloR = (isActive ? 28 : (isLit ? 22 : 24)) * pulse;
+      const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+      if (isLit) {
+        halo.addColorStop(0, 'rgba(255, 232, 175, 0.85)');
+        halo.addColorStop(0.45, 'rgba(255, 130, 175, 0.32)');
+        halo.addColorStop(1, 'rgba(255, 130, 175, 0)');
+      } else {
+        halo.addColorStop(0, 'rgba(255, 210, 160, 0.75)');
+        halo.addColorStop(0.5, 'rgba(180, 155, 255, 0.25)');
+        halo.addColorStop(1, 'rgba(180, 155, 255, 0)');
+      }
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gentle pulsing ring on unopened stars to invite tapping
+      if (!isLit) {
+        const ringR = 11 + ((t * 14 + n.msgIdx * 5) % 16);
+        const ringAlpha = Math.max(0, 1 - (ringR - 11) / 16) * 0.45;
+        ctx.strokeStyle = `rgba(255, 215, 170, ${ringAlpha})`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 4-point star flare
+      const flare = (isActive ? 14 : (isLit ? 11 : 10)) * pulse;
+      ctx.strokeStyle = isLit ? 'rgba(255, 244, 215, 0.92)' : 'rgba(240, 235, 255, 0.82)';
+      ctx.lineWidth = isActive ? 1.7 : 1.25;
+      ctx.beginPath();
+      ctx.moveTo(p.x - flare, p.y);
+      ctx.lineTo(p.x + flare, p.y);
+      ctx.moveTo(p.x, p.y - flare);
+      ctx.lineTo(p.x, p.y + flare);
+      ctx.stroke();
+
+      // Bright core
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isActive ? 4.8 : (isLit ? 4.0 : 3.6), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 7.5) Falling love-word rain after "Посмотреть на небо"
+    if (skyRainActive) {
+      if (now - lastRainSpawn > 460 && rainWords.length < 38) {
+        lastRainSpawn = now;
+        spawnRainWord(vw);
+      }
+      if (Math.random() < 0.012) {
+        spawnShootingStar(vw, vh);
+      }
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = rainWords.length - 1; i >= 0; i--) {
+        const w = rainWords[i];
+        w.y += w.vy;
+        if (w.y > vh + 45) {
+          rainWords.splice(i, 1);
+          continue;
+        }
+        // Smooth fade-in at top and fade-out at bottom
+        const fadeIn = Math.min(1, Math.max(0, (w.y + 20) / 110));
+        const fadeOut = Math.min(1, Math.max(0, (vh - w.y + 10) / 130));
+        const a = w.alpha * fadeIn * fadeOut;
+        const drawX = w.x + Math.sin(t * w.swaySpeed + w.phase) * w.swayAmp;
+
+        ctx.globalAlpha = a;
+        ctx.font = `500 ${w.size}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, sans-serif`;
+        ctx.fillStyle = w.color;
+        ctx.shadowColor = 'rgba(255, 130, 180, 0.55)';
+        ctx.shadowBlur = 10;
+        ctx.fillText(w.text, drawX, w.y);
+      }
+      ctx.restore();
+    }
+
+    // 8) Draw sparkle particles
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vx *= 0.975;
+      sp.vy *= 0.975;
+      sp.life -= sp.decay;
+      if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.globalAlpha = sp.life;
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
