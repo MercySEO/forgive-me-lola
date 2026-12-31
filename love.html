@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Для моей Ягонам · 5 вопросов о нас ❤️</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    background: #0d0207;
+    color: #fff7f4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #heartCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .stage {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px 28px;
+  }
+
+  /* =========================================================
+     ELITE CRIMSON VELVET & CHAMPAGNE GOLD ATELIER CARD
+     ========================================================= */
+  .atelier-frame {
+    position: relative;
+    width: 100%;
+    max-width: 472px;
+    border-radius: 28px;
+    padding: 1.5px;
+    background: linear-gradient(145deg,
+      rgba(248, 217, 152, 0.92),
+      rgba(190, 42, 92, 0.55),
+      rgba(248, 217, 152, 0.85),
+      rgba(145, 22, 64, 0.6)
+    );
+    background-size: 240% 240%;
+    animation: champagneShift 8s ease-in-out infinite;
+    box-shadow:
+      0 32px 90px rgba(0, 0, 0, 0.78),
+      0 0 65px rgba(215, 36, 95, 0.25),
+      0 0 110px rgba(246, 206, 130, 0.12);
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+  }
+
+  .atelier-frame.dissolve {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  @keyframes champagneShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .atelier-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26.5px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(168, 28, 72, 0.32), transparent 58%),
+      linear-gradient(170deg, rgba(35, 7, 18, 0.92), rgba(16, 3, 9, 0.96));
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    padding: 30px 24px 26px;
+  }
+
+  /* Fine inner gold filigree border */
+  .atelier-card::after {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border-radius: 19px;
+    border: 1px solid rgba(246, 214, 148, 0.16);
+    pointer-events: none;
+  }
+
+  /* Silk golden sheen */
+  .atelier-card::before {
+    content: '';
+    position: absolute;
+    inset: -70%;
+    background: linear-gradient(
+      115deg,
+      transparent 40%,
+      rgba(255, 232, 182, 0.06) 48%,
+      rgba(255, 250, 235, 0.12) 50%,
+      rgba(255, 130, 170, 0.06) 52%,
+      transparent 60%
+    );
+    transform: translateX(-65%) rotate(10deg);
+    animation: silkSheen 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes silkSheen {
+    0%, 28% { transform: translateX(-68%) rotate(10deg); }
+    68%, 100% { transform: translateX(68%) rotate(10deg); }
+  }
+
+  .card-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Intro Cover with Wax Seal */
+  .intro-cover {
+    text-align: center;
+    padding: 12px 4px 6px;
+  }
+
+  .wax-seal {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ff4d84 0%, #b31248 56%, #5e0624 100%);
+    border: 2px solid rgba(248, 218, 152, 0.78);
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.55),
+      0 0 38px rgba(255, 62, 127, 0.5),
+      inset 0 2px 10px rgba(255, 224, 175, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    animation: heartbeat 2.8s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.07); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.05); }
+    56% { transform: scale(1); }
+  }
+
+  .kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #f3cd86;
+    margin-bottom: 10px;
+  }
+
+  .luxury-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 29px;
+    line-height: 1.22;
+    font-weight: 700;
+    background: linear-gradient(135deg, #fffdf8 0%, #f9dfa5 48%, #ff9ab9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 14px;
+  }
+
+  .intro-desc {
+    font-size: 14.5px;
+    line-height: 1.64;
+    color: rgba(255, 238, 240, 0.84);
+    margin-bottom: 26px;
+  }
+
+  /* Heart Progress Bar */
+  .hearts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .hearts-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .h-pip {
+    font-size: 14px;
+    color: rgba(248, 217, 152, 0.22);
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .h-pip.active {
+    color: #ff598f;
+    text-shadow: 0 0 14px rgba(255, 89, 143, 0.9), 0 0 24px rgba(248, 217, 152, 0.5);
+    transform: scale(1.22);
+  }
+  .h-pip.done {
+    color: #f6d58e;
+    text-shadow: 0 0 10px rgba(246, 213, 142, 0.65);
+  }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(246, 213, 142, 0.82);
+  }
+
+  .q-heading {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 21.5px;
+    line-height: 1.35;
+    font-weight: 700;
+    color: #fff9f6;
+    margin-bottom: 20px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(246, 213, 142, 0.03));
+    border: 1px solid rgba(246, 213, 142, 0.24);
+    border-radius: 16px;
+    padding: 14px 16px;
+    color: rgba(255, 245, 246, 0.95);
+    font-size: 14.8px;
+    font-weight: 500;
+    line-height: 1.38;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .opt-btn:hover {
+    background: linear-gradient(135deg, rgba(220, 42, 98, 0.24), rgba(246, 213, 142, 0.12));
+    border-color: rgba(246, 213, 142, 0.62);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(190, 20, 75, 0.25);
+  }
+  .opt-btn.selected {
+    background: linear-gradient(135deg, rgba(225, 38, 98, 0.48), rgba(246, 200, 120, 0.26));
+    border-color: #f8d998;
+    color: #fff;
+    box-shadow: 0 0 28px rgba(255, 65, 130, 0.38), inset 0 0 16px rgba(248, 217, 152, 0.2);
+    transform: scale(1.01);
+  }
+  .opt-heart {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(248, 217, 152, 0.38);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: transparent;
+    transition: all 0.25s ease;
+  }
+  .opt-btn.selected .opt-heart {
+    background: linear-gradient(135deg, #f8d998, #ff5e95);
+    border-color: #fff;
+    color: #2c0412;
+  }
+
+  .custom-wrap { margin-top: 12px; }
+  .custom-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(246, 213, 142, 0.28);
+    border-radius: 14px;
+    padding: 13px 15px;
+    color: #fff;
+    font-size: 14.5px;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+  .custom-input::placeholder { color: rgba(255, 224, 232, 0.46); }
+  .custom-input:focus {
+    border-color: #f8d998;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 18px rgba(246, 213, 142, 0.25);
+  }
+
+  .nav-row {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-ghost {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(246, 213, 142, 0.26);
+    color: rgba(255, 234, 238, 0.85);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 13px 16px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .btn-ghost:disabled {
+    opacity: 0.26;
+    pointer-events: none;
+  }
+
+  .btn-luxury {
+    appearance: none;
+    flex: 1;
+    border: 1px solid rgba(255, 232, 185, 0.55);
+    background: linear-gradient(135deg, #d81b60 0%, #f04a78 48%, #e8b566 100%);
+    background-size: 200% 200%;
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 13px 20px;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(216, 27, 96, 0.45), 0 0 22px rgba(246, 200, 120, 0.22);
+    transition: all 0.26s ease;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-luxury:hover {
+    transform: translateY(-2px);
+    background-position: 100% 50%;
+    box-shadow: 0 14px 36px rgba(216, 27, 96, 0.6), 0 0 28px rgba(248, 217, 152, 0.35);
+  }
+  .btn-luxury:disabled {
+    opacity: 0.34;
+    transform: none;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* =========================================================
+     CINEMATIC FULL-SCREEN WARM WORDS INTERLUDE (ON "ДАЛЕЕ")
+     ========================================================= */
+  .interlude-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    text-align: center;
+    background: radial-gradient(circle at center, rgba(64, 10, 32, 0.68), rgba(11, 2, 6, 0.88));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.55s ease;
+  }
+  .interlude-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .interlude-heart {
+    font-size: 38px;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 0 22px rgba(255, 80, 140, 0.85));
+    transform: scale(0.6);
+    opacity: 0;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+  }
+  .interlude-overlay.show .interlude-heart {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .interlude-text {
+    max-width: 520px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 25px;
+    line-height: 1.48;
+    font-weight: 400;
+    background: linear-gradient(135deg, #fffdf8 0%, #fae0a8 52%, #ffacc7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 36px rgba(255, 110, 160, 0.35);
+    transform: translateY(18px) scale(0.96);
+    opacity: 0;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.65s ease 0.1s;
+  }
+  .interlude-overlay.show .interlude-text {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  .interlude-btn {
+    margin-top: 30px;
+    min-width: 210px;
+    flex: none;
+    padding: 13px 28px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.55s ease 0.35s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, background-position 0.26s ease, box-shadow 0.26s ease;
+  }
+  .interlude-overlay.show .interlude-btn {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Summary Card */
+  .letter-box {
+    background: linear-gradient(160deg, rgba(248, 217, 152, 0.11), rgba(215, 36, 95, 0.14));
+    border: 1px solid rgba(248, 217, 152, 0.46);
+    border-radius: 20px;
+    padding: 18px 16px;
+    margin-bottom: 18px;
+  }
+  .letter-head {
+    text-align: center;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed rgba(248, 217, 152, 0.36);
+  }
+  .letter-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #f8d998;
+    margin-bottom: 5px;
+  }
+  .letter-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    color: #fff;
+  }
+  .answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ans-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ans-item:last-child { padding-bottom: 0; border-bottom: none; }
+  .ans-q { font-size: 11px; color: rgba(248, 217, 152, 0.72); }
+  .ans-a { font-size: 14px; font-weight: 600; color: #fff; line-height: 1.35; }
+
+  .summary-actions { display: flex; flex-direction: column; gap: 10px; }
+  .secondary-row { display: flex; gap: 8px; }
+  .secondary-row .btn-ghost { flex: 1; text-align: center; padding: 10px 12px; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(34, 6, 18, 0.95);
+    border: 1px solid rgba(248, 217, 152, 0.55);
+    color: #fff2d8;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 40;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 480px) {
+    .atelier-card { padding: 24px 18px 22px; }
+    .luxury-title { font-size: 25px; }
+    .q-heading { font-size: 19px; }
+    .interlude-text { font-size: 21px; }
+    .opt-btn { padding: 12.5px 14px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="heartCanvas"></canvas>
+
+<!-- FULL-SCREEN CINEMATIC WARM WORDS INTERLUDE -->
+<div class="interlude-overlay" id="interludeOverlay">
+  <div class="interlude-heart" id="interludeHeart">❤️</div>
+  <div class="interlude-text" id="interludeText"></div>
+  <button type="button" class="btn-luxury interlude-btn" id="interludeContinueBtn">Продолжить ✨</button>
+</div>
+
+<div class="stage">
+  <div class="atelier-frame" id="atelierFrame">
+    <div class="atelier-card">
+      <div class="card-content">
+
+        <!-- LUXURY WAX-SEAL COVER -->
+        <div id="introView" class="intro-cover">
+          <div class="wax-seal">❤️</div>
+          <div class="kicker">Только между нами</div>
+          <h1 class="luxury-title">5 вопросов о нас</h1>
+          <p class="intro-desc">
+            Ягонам❤️, ответь на 5 коротких вопросов сердцем — после каждого ответа на экране появятся слова, которые я написал именно для тебя ✨
+          </p>
+          <button type="button" class="btn-luxury" id="startBtn" style="width:100%;">Открыть письмо ✨</button>
+        </div>
+
+        <!-- 5 QUESTIONS -->
+        <div id="stepView" style="display:none;">
+          <div class="hearts-header">
+            <div class="hearts-track" id="heartsTrack"></div>
+            <span class="step-label" id="stepLabel">Вопрос 1 из 5</span>
+          </div>
+
+          <h2 class="q-heading" id="qHeading"></h2>
+          <div class="options" id="optionsList"></div>
+
+          <div class="custom-wrap" id="customWrap" style="display:none;">
+            <input type="text" class="custom-input" id="customInput" placeholder="Или напиши от себя, Ягонам...">
+          </div>
+
+          <div class="nav-row">
+            <button type="button" class="btn-ghost" id="backBtn">← Назад</button>
+            <button type="button" class="btn-luxury" id="nextBtn" disabled>Далее ✨</button>
+          </div>
+        </div>
+
+        <!-- FINALE SUMMARY -->
+        <div id="summaryView" style="display:none;">
+          <div class="letter-box">
+            <div class="letter-head">
+              <div class="letter-kicker">Ман туро дӯст медорам · Ягонам</div>
+              <div class="letter-title">Твои искренние ответы</div>
+            </div>
+            <div class="answers-list" id="answersList"></div>
+          </div>
+
+          <div class="summary-actions">
+            <a id="sendTgBtn" class="btn-luxury" href="#" target="_blank" rel="noopener noreferrer">Отправить ответы в Telegram 💌</a>
+            <div class="secondary-row">
+              <button type="button" class="btn-ghost" id="copyBtn">Скопировать</button>
+              <button type="button" class="btn-ghost" id="restartBtn">Пройти снова</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Скопировано 💌</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TELEGRAM_USER = 'mercy_sa';
+
+  // =========================================================================
+  // 1. APPROVED 5 PERSONAL LOVE QUESTIONS + CINEMATIC WARM INTERLUDES
+  // =========================================================================
+  const QUESTIONS = [
+    {
+      short: 'Что во мне нравится больше всего',
+      title: 'Если честно, Ягонам: что тебе во мне нравится больше всего?',
+      allowCustom: false,
+      options: [
+        {
+          text: 'То, как ты ко мне относишься ❤️',
+          icon: '❤️',
+          warm: 'Для меня ты — самое ценное на свете. И я хочу, чтобы ты чувствовала это тепло каждый день.'
+        },
+        {
+          text: 'Твой голос и чувство юмора 😌',
+          icon: '✨',
+          warm: 'Значит, я буду говорить с тобой чаще и делать всё, чтобы на твоём лице всегда сияла улыбка.'
+        },
+        {
+          text: 'То, что ты никогда не сдаёшься 🤭',
+          icon: '🔥',
+          warm: 'Ради тебя я действительно не сдамся — никогда, Ягонам.'
+        },
+        {
+          text: 'Всё понемногу, но не зазнавайся ✨',
+          icon: '🌷',
+          warm: 'Обещаю не зазнаваться… но скрыть улыбку сейчас просто невозможно.'
+        }
+      ]
+    },
+    {
+      short: 'Первая секунда от моего сообщения',
+      title: 'Когда на экране появляется сообщение от меня, что происходит в первую секунду?',
+      allowCustom: false,
+      options: [
+        {
+          text: 'Невольно улыбаюсь 🙈',
+          icon: '💓',
+          warm: 'Знать, что я стал причиной твоей улыбки — самое тёплое чувство на свете.'
+        },
+        {
+          text: 'Хочу сразу открыть, но делаю вид, что занята 😌',
+          icon: '🤭',
+          warm: 'Теперь я знаю твой маленький секрет… и он мне безумно нравится.'
+        },
+        {
+          text: 'Становится теплее на душе ❤️',
+          icon: '❤️',
+          warm: 'Пусть рядом со мной на душе у тебя всегда будет так же тепло, Ягонам❤️'
+        },
+        {
+          text: 'Интересно, что ты опять придумал 🤭',
+          icon: '✨',
+          warm: 'Для тебя у меня ещё столько тёплых моментов впереди, Ягонам.'
+        }
+      ]
+    },
+    {
+      short: 'Желанный момент прямо сейчас',
+      title: 'Какой момент между нами ты бы хотела прямо сейчас?',
+      allowCustom: false,
+      options: [
+        {
+          text: 'Долгий ночной разговор обо всём до утра 🌙',
+          icon: '🌙',
+          warm: 'С тобой можно говорить всю ночь — и даже к рассвету всё равно покажется мало.'
+        },
+        {
+          text: 'Увидеться вживую и наконец обняться ❤️',
+          icon: '❤️',
+          warm: 'Этот момент обязательно случится — и станет нашим самым счастливым воспоминанием.'
+        },
+        {
+          text: 'Просто смеяться вместе без повода ✨',
+          icon: '✨',
+          warm: 'Твой смех — самая красивая мелодия, которую я хочу слышать всегда.'
+        },
+        {
+          text: 'Послушать твой голос перед сном 💫',
+          icon: '💫',
+          warm: 'Просто напиши мне — и я позвоню в любую минуту, Ягонам.'
+        }
+      ]
+    },
+    {
+      short: 'То, что я запомню навсегда',
+      title: 'Если бы ты могла сказать мне сейчас одну вещь, зная, что я запомню её навсегда — что бы это было?',
+      allowCustom: true,
+      options: [
+        {
+          text: 'Никогда не меняйся ко мне и береги меня ❤️',
+          icon: '❤️',
+          warm: 'Я запомню это навсегда. Обещаю беречь тебя и твоё сердце каждый день.'
+        },
+        {
+          text: 'Всегда будь рядом, даже когда я вредничаю 🤭',
+          icon: '🌷',
+          warm: 'Даже когда ты вредничаешь, я всё равно выбираю быть рядом только с тобой.'
+        },
+        {
+          text: 'Ты для меня намного важнее, чем я показываю 🙈',
+          icon: '💓',
+          warm: 'Я чувствую это сердцем — и ты для меня целая вселенная, Ягонам.'
+        }
+      ]
+    },
+    {
+      short: 'Вера в нашу историю',
+      title: 'И последний вопрос: ты веришь, что у нас всё будет по-настоящему красиво? ✨',
+      allowCustom: false,
+      options: [
+        {
+          text: 'Да, если будем беречь друг друга ❤️',
+          icon: '❤️',
+          warm: 'Я сделаю всё со своей стороны, чтобы наша история стала самой красивой и счастливой.'
+        },
+        {
+          text: 'Очень этого хочу 🌷',
+          icon: '🌷',
+          warm: 'Когда два сердца хотят одного и того же — всё обязательно сбудется, Ягонам❤️'
+        },
+        {
+          text: 'Верю 🌙',
+          icon: '🌙',
+          warm: 'Спасибо за это слово, Ягонам. Я тебя не подведу.'
+        },
+        {
+          text: 'Посмотрим… но сердце говорит «да» 💓',
+          icon: '💓',
+          warm: 'Слушай своё сердце — оно никогда не ошибается.'
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 2. ELITE CRIMSON VELVET & 3D-SHADED RUBY/GOLD HEARTS CANVAS ENGINE
+  // =========================================================================
+  const canvas = document.getElementById('heartCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const floatingHearts = [];
+  const goldDust = [];
+  const burstParticles = [];
+
+  for (let i = 0; i < 34; i++) {
+    const depth = 0.35 + Math.random() * 0.9;
+    floatingHearts.push({
+      x: Math.random(),
+      y: Math.random(),
+      size: (8 + Math.random() * 18) * depth,
+      vy: (-0.00022 - Math.random() * 0.00045) * depth,
+      swayAmp: 12 + Math.random() * 26,
+      swaySpeed: 0.4 + Math.random() * 0.7,
+      phase: Math.random() * Math.PI * 2,
+      rot: (Math.random() - 0.5) * 0.45,
+      alpha: 0.14 + depth * 0.24,
+      isGold: Math.random() < 0.38
+    });
+  }
+
+  for (let i = 0; i < 95; i++) {
+    goldDust.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.7 + Math.random() * 2.1,
+      vy: -0.00015 - Math.random() * 0.0003,
+      speed: 1.0 + Math.random() * 2.4,
+      phase: Math.random() * Math.PI * 2,
+      color: i % 3 === 0 ? '#f9dfa5' : (i % 3 === 1 ? '#ff7aa8' : '#fff6e8')
+    });
+  }
+
+  function drawLuxuryHeart(x, y, size, rot, alpha, isGold) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+
+    const s = size * 0.5;
+    const grad = ctx.createRadialGradient(-s * 0.3, -s * 0.4, s * 0.1, 0, 0, s * 1.5);
+    if (isGold) {
+      grad.addColorStop(0, '#fff7dc');
+      grad.addColorStop(0.45, '#f6cf82');
+      grad.addColorStop(1, '#b57b2a');
+      ctx.shadowColor = 'rgba(248, 217, 152, 0.75)';
+    } else {
+      grad.addColorStop(0, '#ff9ec2');
+      grad.addColorStop(0.45, '#e82468');
+      grad.addColorStop(1, '#7a0932');
+      ctx.shadowColor = 'rgba(255, 62, 127, 0.75)';
+    }
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = grad;
+
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.75);
+    ctx.bezierCurveTo(-s * 1.45, -s * 0.25, -s * 0.88, -s * 1.4, 0, -s * 0.42);
+    ctx.bezierCurveTo(s * 0.88, -s * 1.4, s * 1.45, -s * 0.25, 0, s * 0.75);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function spawnHeartWave(x, y, count, epic) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (epic ? 1.6 : 0.9) + Math.random() * (epic ? 5.6 : 3.4);
+      burstParticles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (epic ? 1.5 : 0.6),
+        life: 1.0,
+        decay: (epic ? 0.008 : 0.014) + Math.random() * 0.01,
+        size: (epic ? 7 : 5) + Math.random() * (epic ? 13 : 8),
+        rot: (Math.random() - 0.5) * 0.7,
+        isHeart: Math.random() < 0.55,
+        isGold: Math.random() < 0.45
+      });
+    }
+  }
+
+  // Soft golden sparkle trail on pointer move
+  let lastTrail = 0;
+  window.addEventListener('pointermove', (e) => {
+    const now = performance.now();
+    if (now - lastTrail < 40) return;
+    lastTrail = now;
+    burstParticles.push({
+      x: e.clientX,
+      y: e.clientY,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -0.5 - Math.random() * 0.7,
+      life: 0.85,
+      decay: 0.024,
+      size: 4 + Math.random() * 5,
+      rot: 0,
+      isHeart: Math.random() < 0.35,
+      isGold: Math.random() < 0.6
+    });
+  });
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  let finaleActive = false;
+  let lastFinaleWave = 0;
+
+  function renderBg(now) {
+    requestAnimationFrame(renderBg);
+    resizeCanvas();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const t = now * 0.001;
+
+    // 1) Deep Parisian crimson-velvet radial gradient
+    const bg = ctx.createRadialGradient(vw * 0.5, vh * 0.28, 10, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.95);
+    bg.addColorStop(0, '#3d081c');
+    bg.addColorStop(0.45, '#1c040d');
+    bg.addColorStop(1, '#090105');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // 2) Warm moving champagne & ruby light spotlights
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const g1x = vw * (0.28 + 0.16 * Math.sin(t * 0.38));
+    const g1y = vh * (0.25 + 0.12 * Math.cos(t * 0.31));
+    const g1 = ctx.createRadialGradient(g1x, g1y, 10, g1x, g1y, Math.max(vw, vh) * 0.48);
+    g1.addColorStop(0, 'rgba(225, 38, 98, 0.22)');
+    g1.addColorStop(1, 'rgba(225, 38, 98, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, vw, vh);
+
+    const g2x = vw * (0.74 + 0.14 * Math.cos(t * 0.34));
+    const g2y = vh * (0.72 + 0.12 * Math.sin(t * 0.42));
+    const g2 = ctx.createRadialGradient(g2x, g2y, 10, g2x, g2y, Math.max(vw, vh) * 0.44);
+    g2.addColorStop(0, 'rgba(246, 200, 120, 0.16)');
+    g2.addColorStop(1, 'rgba(246, 200, 120, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, vw, vh);
+    ctx.restore();
+
+    // 3) Shimmering champagne dust
+    for (let i = 0; i < goldDust.length; i++) {
+      const d = goldDust[i];
+      d.y += d.vy;
+      if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
+      const tw = 0.25 + 0.75 * Math.abs(Math.sin(t * d.speed + d.phase));
+      ctx.globalAlpha = tw * 0.85;
+      ctx.fillStyle = d.color;
+      ctx.beginPath();
+      ctx.arc(d.x * vw, d.y * vh, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 4) Drifting glossy 3D-shaded ruby & gold hearts
+    for (let i = 0; i < floatingHearts.length; i++) {
+      const h = floatingHearts[i];
+      h.y += h.vy;
+      if (h.y < -0.08) { h.y = 1.08; h.x = Math.random(); }
+      const hx = h.x * vw + Math.sin(t * h.swaySpeed + h.phase) * h.swayAmp;
+      const hy = h.y * vh;
+      drawLuxuryHeart(hx, hy, h.size, h.rot + Math.sin(t + h.phase) * 0.12, h.alpha, h.isGold);
+    }
+
+    // 5) Finale heart fountain
+    if (finaleActive && now - lastFinaleWave > 1300) {
+      lastFinaleWave = now;
+      spawnHeartWave(vw * (0.16 + Math.random() * 0.68), vh * (0.18 + Math.random() * 0.42), 26, true);
+    }
+
+    // 6) Burst hearts & golden sparks
+    for (let i = burstParticles.length - 1; i >= 0; i--) {
+      const p = burstParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.032;
+      p.vx *= 0.976;
+      p.vy *= 0.976;
+      p.life -= p.decay;
+      if (p.life <= 0) { burstParticles.splice(i, 1); continue; }
+      if (p.isHeart) {
+        drawLuxuryHeart(p.x, p.y, p.size * p.life, p.rot, p.life, p.isGold);
+      } else {
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.isGold ? '#fae0a8' : '#ff85b3';
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.28 * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+  requestAnimationFrame(renderBg);
+
+  // =========================================================================
+  // 3. WARM HARP ARPEGGIO AUDIO
+  // =========================================================================
+  let audioCtx = null;
+  const CHORDS = [
+    [523.25, 659.25, 783.99],
+    [587.33, 739.99, 880.00],
+    [659.25, 783.99, 987.77],
+    [698.46, 880.00, 1046.50],
+    [523.25, 659.25, 783.99, 987.77, 1046.50]
+  ];
+
+  function playChord(idx, softSingle) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const chord = CHORDS[idx % CHORDS.length];
+      const notes = softSingle ? [chord[0]] : chord;
+      notes.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.08);
+        g.gain.setValueAtTime(0.0001, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(softSingle ? 0.045 : 0.055, now + i * 0.08 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + (softSingle ? 0.75 : 2.1));
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + (softSingle ? 0.85 : 2.2));
+      });
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // 4. INTERACTIVE FLOW WITH FULL-SCREEN CINEMATIC WARM WORDS ON "ДАЛЕЕ"
+  // =========================================================================
+  const atelierFrame = document.getElementById('atelierFrame');
+  const introView = document.getElementById('introView');
+  const stepView = document.getElementById('stepView');
+  const summaryView = document.getElementById('summaryView');
+  const startBtn = document.getElementById('startBtn');
+  const heartsTrack = document.getElementById('heartsTrack');
+  const stepLabel = document.getElementById('stepLabel');
+  const qHeading = document.getElementById('qHeading');
+  const optionsList = document.getElementById('optionsList');
+  const customWrap = document.getElementById('customWrap');
+  const customInput = document.getElementById('customInput');
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const answersList = document.getElementById('answersList');
+  const sendTgBtn = document.getElementById('sendTgBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const toast = document.getElementById('toast');
+
+  const interludeOverlay = document.getElementById('interludeOverlay');
+  const interludeHeart = document.getElementById('interludeHeart');
+  const interludeText = document.getElementById('interludeText');
+  const interludeContinueBtn = document.getElementById('interludeContinueBtn');
+
+  let currentStep = 0;
+  const answers = new Array(QUESTIONS.length).fill('');
+  const chosenWarm = new Array(QUESTIONS.length).fill('');
+  const chosenIcon = new Array(QUESTIONS.length).fill('❤️');
+  let interludeDoneCb = null;
+
+  // Build 5 heart progress pips
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    const h = document.createElement('span');
+    h.className = 'h-pip';
+    h.textContent = '♥';
+    heartsTrack.appendChild(h);
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function transitionCard(fn) {
+    atelierFrame.classList.add('dissolve');
+    setTimeout(() => {
+      fn();
+      atelierFrame.classList.remove('dissolve');
+    }, 340);
+  }
+
+  function showWarmInterlude(icon, text, stepIdx, onComplete) {
+    interludeDoneCb = onComplete;
+
+    atelierFrame.classList.add('dissolve');
+    interludeHeart.textContent = icon || '❤️';
+    interludeText.textContent = text;
+
+    playChord(stepIdx, false);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    spawnHeartWave(vw * 0.5, vh * 0.48, 38, true);
+    setTimeout(() => spawnHeartWave(vw * 0.28, vh * 0.35, 18, false), 260);
+    setTimeout(() => spawnHeartWave(vw * 0.72, vh * 0.35, 18, false), 420);
+
+    interludeOverlay.classList.add('show');
+  }
+
+  function finishInterlude() {
+    if (!interludeDoneCb) return;
+    const cb = interludeDoneCb;
+    interludeDoneCb = null;
+
+    interludeOverlay.classList.remove('show');
+    setTimeout(() => {
+      cb();
+      atelierFrame.classList.remove('dissolve');
+    }, 380);
+  }
+
+  interludeContinueBtn.addEventListener('click', finishInterlude);
+
+  function renderStep() {
+    finaleActive = false;
+    const q = QUESTIONS[currentStep];
+    stepLabel.textContent = `Вопрос ${currentStep + 1} из ${QUESTIONS.length}`;
+
+    heartsTrack.querySelectorAll('.h-pip').forEach((pip, i) => {
+      pip.classList.toggle('done', i < currentStep);
+      pip.classList.toggle('active', i === currentStep);
+    });
+
+    qHeading.textContent = q.title;
+    optionsList.innerHTML = '';
+
+    q.options.forEach((opt) => {
+      const isSel = answers[currentStep] === opt.text;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (isSel ? ' selected' : '');
+
+      const span = document.createElement('span');
+      span.textContent = opt.text;
+      const ht = document.createElement('span');
+      ht.className = 'opt-heart';
+      ht.textContent = '♥';
+
+      btn.appendChild(span);
+      btn.appendChild(ht);
+
+      btn.addEventListener('click', (e) => {
+        answers[currentStep] = opt.text;
+        chosenWarm[currentStep] = opt.warm;
+        chosenIcon[currentStep] = opt.icon;
+        if (q.allowCustom) customInput.value = '';
+
+        optionsList.querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('selected', b === btn));
+        nextBtn.disabled = false;
+        playChord(currentStep, true);
+        spawnHeartWave(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 16, false);
+      });
+      optionsList.appendChild(btn);
+    });
+
+    if (q.allowCustom) {
+      customWrap.style.display = 'block';
+      const isPreset = q.options.some(o => o.text === answers[currentStep]);
+      customInput.value = (!isPreset && answers[currentStep]) ? answers[currentStep] : '';
+    } else {
+      customWrap.style.display = 'none';
+      customInput.value = '';
+    }
+
+    backBtn.disabled = currentStep === 0;
+    nextBtn.disabled = !answers[currentStep];
+    nextBtn.textContent = currentStep === QUESTIONS.length - 1 ? 'Завершить ❤️' : 'Далее ✨';
+  }
+
+  customInput.addEventListener('input', () => {
+    const val = customInput.value.trim();
+    if (val) {
+      answers[currentStep] = val;
+      chosenWarm[currentStep] = 'Я запомню каждое твоё слово навсегда, Ягонам❤️';
+      chosenIcon[currentStep] = '💌';
+      optionsList.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      nextBtn.disabled = false;
+    } else if (!optionsList.querySelector('.opt-btn.selected')) {
+      answers[currentStep] = '';
+      nextBtn.disabled = true;
+    }
+  });
+
+  function buildMessage() {
+    const lines = ['❤️ Мои ответы (5 вопросов о нас):', ''];
+    QUESTIONS.forEach((q, i) => {
+      lines.push(`${i + 1}. ${q.short}: ${answers[i] || '—'}`);
+    });
+    return lines.join('\n');
+  }
+
+  function showSummary() {
+    stepView.style.display = 'none';
+    summaryView.style.display = 'block';
+    finaleActive = true;
+
+    answersList.innerHTML = '';
+    QUESTIONS.forEach((q, i) => {
+      const item = document.createElement('div');
+      item.className = 'ans-item';
+      const qe = document.createElement('div');
+      qe.className = 'ans-q';
+      qe.textContent = `${i + 1}. ${q.short}`;
+      const ae = document.createElement('div');
+      ae.className = 'ans-a';
+      ae.textContent = answers[i] || '—';
+      item.appendChild(qe);
+      item.appendChild(ae);
+      answersList.appendChild(item);
+    });
+
+    sendTgBtn.href = `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(buildMessage())}`;
+
+    playChord(4, false);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        spawnHeartWave(vw * (0.16 + Math.random() * 0.68), vh * (0.16 + Math.random() * 0.42), 30, true);
+      }, i * 240);
+    }
+  }
+
+  startBtn.addEventListener('click', (e) => {
+    playChord(4, false);
+    spawnHeartWave(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5, 42, true);
+    transitionCard(() => {
+      introView.style.display = 'none';
+      stepView.style.display = 'block';
+      renderStep();
+    });
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (!answers[currentStep]) return;
+    const warmText = chosenWarm[currentStep] || 'Спасибо за твою искренность, Ягонам ❤️';
+    const icon = chosenIcon[currentStep] || '❤️';
+    const stepIdx = currentStep;
+
+    showWarmInterlude(icon, warmText, stepIdx, () => {
+      if (currentStep < QUESTIONS.length - 1) {
+        currentStep++;
+        renderStep();
+      } else {
+        showSummary();
+      }
+    });
+  });
+
+  backBtn.addEventListener('click', () => {
+    if (currentStep === 0) return;
+    transitionCard(() => {
+      currentStep--;
+      renderStep();
+    });
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = buildMessage();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Ответы скопированы 💌')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Ответы скопированы 💌');
+    } catch (_) {
+      showToast('Скопируй текст вручную');
+    }
+    document.body.removeChild(ta);
+  }
+
+  restartBtn.addEventListener('click', () => {
+    transitionCard(() => {
+      finaleActive = false;
+      currentStep = 0;
+      answers.fill('');
+      chosenWarm.fill('');
+      summaryView.style.display = 'none';
+      stepView.style.display = 'block';
+      renderStep();
+    });
+  });
+})();
+</script>
+</body>
+</html>
