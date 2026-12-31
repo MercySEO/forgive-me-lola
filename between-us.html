@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Только между нами · 5 честных вопросов</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    background: #050206;
+    color: #fff3f8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #asciiHeartCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .stage {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 14px 28px;
+  }
+
+  /* =========================================================
+     OBSIDIAN ROSE-MATRIX GLASS CARD
+     ========================================================= */
+  .matrix-frame {
+    position: relative;
+    width: 100%;
+    max-width: 484px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.42s ease;
+  }
+
+  .matrix-frame.dissolve {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  @keyframes roseShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .matrix-card {
+    position: relative;
+    overflow: visible;
+    background: transparent;
+    padding: 12px 6px;
+  }
+
+  .card-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Matrix decode glow styling */
+  .decode-target {
+    position: relative;
+    transition: text-shadow 0.35s ease;
+  }
+  .decode-target.decoding {
+    text-shadow: 0 0 14px rgba(255, 96, 158, 0.72), 0 0 28px rgba(255, 170, 208, 0.38);
+  }
+  .glyph-live {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #ff7ab0;
+    text-shadow: 0 0 10px rgba(255, 90, 155, 0.95);
+  }
+  .glyph-flash {
+    color: #ffffff;
+    text-shadow: 0 0 14px #ff94be, 0 0 24px #ffffff;
+  }
+
+  /* Cover */
+  .intro-cover {
+    text-align: center;
+    padding: 10px 4px 4px;
+  }
+
+  .heart-badge {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 110, 165, 0.32), rgba(110, 10, 48, 0.65) 68%, rgba(20, 3, 12, 0.95));
+    border: 1.5px solid rgba(255, 145, 192, 0.72);
+    box-shadow:
+      0 0 34px rgba(255, 62, 132, 0.45),
+      inset 0 0 18px rgba(255, 150, 198, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    animation: pulseHeart 2.5s ease-in-out infinite;
+  }
+  @keyframes pulseHeart {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.08); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.05); }
+    56% { transform: scale(1); }
+  }
+
+  .kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #ff9bc3;
+    text-shadow: 0 0 12px rgba(255, 86, 150, 0.55);
+    margin-bottom: 10px;
+  }
+
+  .hero-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 27px;
+    line-height: 1.24;
+    font-weight: 800;
+    color: #fff6fa;
+    text-shadow: 0 0 22px rgba(255, 92, 154, 0.55);
+    margin-bottom: 14px;
+    min-height: 34px;
+  }
+
+  .intro-desc {
+    font-size: 15px;
+    line-height: 1.64;
+    color: rgba(255, 236, 245, 0.94);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.85);
+    margin-bottom: 26px;
+    min-height: 68px;
+  }
+
+  /* Header progress */
+  .hearts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .hearts-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .h-pip {
+    font-size: 14px;
+    color: rgba(255, 130, 180, 0.22);
+    transition: all 0.35s ease;
+  }
+  .h-pip.active {
+    color: #ff6aa3;
+    text-shadow: 0 0 14px rgba(255, 90, 155, 0.95);
+    transform: scale(1.24);
+  }
+  .h-pip.done {
+    color: #ffd0e4;
+    text-shadow: 0 0 10px rgba(255, 160, 200, 0.7);
+  }
+  .step-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 175, 208, 0.86);
+  }
+
+  .q-heading {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 21px;
+    line-height: 1.38;
+    font-weight: 700;
+    color: #fff8fb;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 22px rgba(255, 96, 156, 0.42);
+    margin-bottom: 18px;
+    min-height: 56px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .opt-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: rgba(8, 2, 7, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 145, 192, 0.3);
+    border-radius: 15px;
+    padding: 13px 15px;
+    color: rgba(255, 244, 249, 0.96);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+    font-size: 14.3px;
+    font-weight: 500;
+    line-height: 1.38;
+    cursor: pointer;
+    transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .opt-btn:hover {
+    background: linear-gradient(135deg, rgba(235, 42, 114, 0.24), rgba(255, 145, 192, 0.12));
+    border-color: rgba(255, 165, 205, 0.65);
+    transform: translateY(-1.5px);
+    box-shadow: 0 8px 24px rgba(220, 28, 96, 0.24);
+  }
+  .opt-btn.selected {
+    background: linear-gradient(135deg, rgba(235, 36, 108, 0.44), rgba(255, 140, 188, 0.22));
+    border-color: #ffafd0;
+    color: #ffffff;
+    box-shadow: 0 0 26px rgba(255, 72, 142, 0.42), inset 0 0 14px rgba(255, 180, 212, 0.22);
+    transform: scale(1.01);
+  }
+  .opt-label {
+    flex: 1;
+  }
+  .opt-heart {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 165, 205, 0.42);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: transparent;
+    transition: all 0.24s ease;
+  }
+  .opt-btn.selected .opt-heart {
+    background: linear-gradient(135deg, #ffd0e4, #ff4b91);
+    border-color: #fff;
+    color: #2c0416;
+  }
+
+  /* Custom answer input on every question */
+  .custom-wrap {
+    margin-top: 11px;
+    position: relative;
+  }
+  .custom-input {
+    width: 100%;
+    background: rgba(8, 2, 7, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 145, 192, 0.32);
+    border-radius: 14px;
+    padding: 12.5px 15px;
+    color: #fff;
+    font-size: 14.2px;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.22s ease;
+  }
+  .custom-input::placeholder {
+    color: rgba(255, 198, 222, 0.48);
+  }
+  .custom-input:focus, .custom-input.has-value {
+    border-color: #ffafd0;
+    background: rgba(255, 86, 150, 0.12);
+    box-shadow: 0 0 20px rgba(255, 86, 150, 0.28);
+  }
+
+  .nav-row {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-ghost {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 145, 192, 0.28);
+    color: rgba(255, 224, 238, 0.88);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 13px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 120, 175, 0.14);
+    color: #fff;
+  }
+  .btn-ghost:disabled {
+    opacity: 0.26;
+    pointer-events: none;
+  }
+
+  .btn-rose {
+    appearance: none;
+    flex: 1;
+    border: 1px solid rgba(255, 200, 224, 0.58);
+    background: linear-gradient(135deg, #c9185b 0%, #f04286 52%, #ff85b3 100%);
+    background-size: 200% 200%;
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 13px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(225, 26, 102, 0.48), 0 0 22px rgba(255, 130, 180, 0.28);
+    transition: all 0.25s ease;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-rose:hover {
+    transform: translateY(-2px);
+    background-position: 100% 50%;
+    box-shadow: 0 14px 36px rgba(235, 32, 112, 0.62), 0 0 28px rgba(255, 165, 205, 0.42);
+  }
+  .btn-rose:disabled {
+    opacity: 0.34;
+    transform: none;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* =========================================================
+     FULL-SCREEN MATRIX-DECODE RESPONSE OVERLAY
+     ========================================================= */
+  .interlude-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    text-align: center;
+    background: radial-gradient(circle at center, rgba(46, 7, 26, 0.66), rgba(5, 2, 6, 0.88));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .interlude-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .interlude-heart {
+    font-size: 38px;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 24px rgba(255, 86, 154, 0.92));
+    transform: scale(0.65);
+    opacity: 0;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+  }
+  .interlude-overlay.show .interlude-heart {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .interlude-text {
+    max-width: 520px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 24px;
+    line-height: 1.5;
+    font-weight: 400;
+    color: #fff2f8;
+    text-shadow: 0 0 24px rgba(255, 96, 158, 0.62), 0 0 46px rgba(255, 160, 204, 0.28);
+    transform: translateY(14px);
+    opacity: 0;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, opacity 0.55s ease 0.08s;
+    min-height: 76px;
+  }
+  .interlude-overlay.show .interlude-text {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .interlude-btn {
+    margin-top: 30px;
+    min-width: 220px;
+    flex: none;
+    padding: 13px 28px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.55s ease 0.4s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.4s, background-position 0.25s ease, box-shadow 0.25s ease;
+  }
+  .interlude-overlay.show .interlude-btn {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Summary Card */
+  .letter-box {
+    background: rgba(8, 2, 7, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 165, 205, 0.34);
+    border-radius: 18px;
+    padding: 16px 15px;
+    margin-bottom: 18px;
+  }
+  .letter-head {
+    text-align: center;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed rgba(255, 165, 205, 0.32);
+  }
+  .letter-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #ff9bc3;
+    margin-bottom: 5px;
+  }
+  .letter-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    color: #fff;
+  }
+  .answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ans-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ans-item:last-child { padding-bottom: 0; border-bottom: none; }
+  .ans-q { font-size: 11px; color: rgba(255, 185, 214, 0.74); }
+  .ans-a { font-size: 14px; font-weight: 600; color: #fff; line-height: 1.35; }
+
+  .summary-actions { display: flex; flex-direction: column; gap: 10px; }
+  .secondary-row { display: flex; gap: 8px; }
+  .secondary-row .btn-ghost { flex: 1; text-align: center; padding: 10px 12px; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(28, 5, 16, 0.96);
+    border: 1px solid rgba(255, 165, 205, 0.55);
+    color: #ffe3f0;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 40;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 480px) {
+    .matrix-card { padding: 22px 16px 20px; }
+    .hero-title { font-size: 23px; }
+    .q-heading { font-size: 18.5px; }
+    .interlude-text { font-size: 20px; }
+    .opt-btn { padding: 12px 13px; font-size: 13.8px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="asciiHeartCanvas"></canvas>
+
+<!-- FULL-SCREEN MATRIX-DECODE RESPONSE OVERLAY -->
+<div class="interlude-overlay" id="interludeOverlay">
+  <div class="interlude-heart" id="interludeHeart">❤️</div>
+  <div class="interlude-text decode-target" id="interludeText"></div>
+  <button type="button" class="btn-rose interlude-btn" id="interludeContinueBtn">Продолжить ✨</button>
+</div>
+
+<div class="stage">
+  <div class="matrix-frame" id="matrixFrame">
+    <div class="matrix-card">
+      <div class="card-content">
+
+        <!-- COVER -->
+        <div id="introView" class="intro-cover">
+          <div class="heart-badge">❤️</div>
+          <div class="kicker decode-target" id="coverKicker">Только между нами</div>
+          <h1 class="hero-title decode-target" id="coverTitle">5 честных вопросов</h1>
+          <p class="intro-desc decode-target" id="coverDesc">
+            Ягонам❤️, отвечай максимально честно — здесь есть любые варианты и свой ответ на каждый вопрос. Я приму любое твоё слово с уважением ✨
+          </p>
+          <button type="button" class="btn-rose" id="startBtn" style="width:100%;">Открыть ✨</button>
+        </div>
+
+        <!-- 5 QUESTIONS -->
+        <div id="stepView" style="display:none;">
+          <div class="hearts-header">
+            <div class="hearts-track" id="heartsTrack"></div>
+            <span class="step-label" id="stepLabel">Вопрос 1 из 5</span>
+          </div>
+
+          <h2 class="q-heading decode-target" id="qHeading"></h2>
+          <div class="options" id="optionsList"></div>
+
+          <div class="custom-wrap">
+            <input type="text" class="custom-input" id="customInput" placeholder="✍️ Или напиши свой ответ, Ягонам❤️...">
+          </div>
+
+          <div class="nav-row">
+            <button type="button" class="btn-ghost" id="backBtn">← Назад</button>
+            <button type="button" class="btn-rose" id="nextBtn" disabled>Далее ✨</button>
+          </div>
+        </div>
+
+        <!-- FINALE SUMMARY -->
+        <div id="summaryView" style="display:none;">
+          <div class="letter-box">
+            <div class="letter-head">
+              <div class="letter-kicker decode-target" id="summaryKicker">Только между нами · Ягонам❤️</div>
+              <div class="letter-title decode-target" id="summaryTitle">Твои честные ответы</div>
+            </div>
+            <div class="answers-list" id="answersList"></div>
+          </div>
+
+          <div class="summary-actions">
+            <a id="sendTgBtn" class="btn-rose" href="#" target="_blank" rel="noopener noreferrer">Отправить ответы в Telegram 💌</a>
+            <div class="secondary-row">
+              <button type="button" class="btn-ghost" id="copyBtn">Скопировать</button>
+              <button type="button" class="btn-ghost" id="restartBtn">Пройти снова</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Скопировано 💌</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TELEGRAM_USER = 'mercy_sa';
+
+  // =========================================================================
+  // 1. APPROVED 5 HONEST QUESTIONS (POSITIVE + NEGATIVE + CUSTOM ON EVERY Q)
+  // =========================================================================
+  const QUESTIONS = [
+    {
+      short: 'Если я пропаду на пару дней',
+      title: 'Если я вдруг пропаду на пару дней и не напишу — какая будет твоя настоящая реакция?',
+      options: [
+        {
+          text: 'Буду скучать и ждать твоё сообщение ❤️',
+          icon: '❤️',
+          warm: 'Тогда я постараюсь никогда не заставлять тебя ждать, Ягонам❤️'
+        },
+        {
+          text: 'Сама напишу или проверю, всё ли хорошо 🌷',
+          icon: '🌷',
+          warm: 'Знать, что ты переживаешь за меня — бесценно. Спасибо тебе за это тепло.'
+        },
+        {
+          text: 'Сначала не замечу, но потом станет непривычно 🌙',
+          icon: '🌙',
+          warm: 'Значит, я всё-таки успел стать маленькой частью твоих дней — и мне это дорого.'
+        },
+        {
+          text: 'Честно, мне будет спокойно / всё равно ❄️',
+          icon: '❄️',
+          warm: 'Спасибо за честность, Ягонам❤️. Мне важно знать правду, какой бы она ни была, без обид и давления.'
+        }
+      ],
+      customWarm: 'Спасибо, что написала от себя — я ценю каждое твоё искреннее слово, Ягонам❤️'
+    },
+    {
+      short: 'Какое чувство я вызываю сейчас',
+      title: 'Какое чувство я чаще всего у тебя вызываю в последнее время?',
+      options: [
+        {
+          text: 'Тепло и спокойствие ✨',
+          icon: '✨',
+          warm: 'Я больше всего на свете хочу оставаться для тебя именно таким местом, где спокойно и тепло.'
+        },
+        {
+          text: 'Улыбку, даже когда не хочу признавать 😌',
+          icon: '😌',
+          warm: 'Даже тайная улыбка — уже победа. Пусть их будет ещё больше, Ягонам❤️'
+        },
+        {
+          text: 'Раздражение или усталость 😕',
+          icon: '🌿',
+          warm: 'Спасибо, что сказала прямо. Я услышал тебя и обязательно стану мягче и спокойнее рядом с тобой.'
+        },
+        {
+          text: 'Ничего особенного, стало ровно 🌧️',
+          icon: '🌧️',
+          warm: 'Благодарю за откровенность. Я уважаю твои чувства и не буду навязываться там, где тебе нужна тишина.'
+        }
+      ],
+      customWarm: 'Спасибо, что поделилась настоящим чувством — для меня это важнее любых красивых фраз.'
+    },
+    {
+      short: 'Хочется сказать, но останавливаешь себя',
+      title: 'Бывает, что ты хочешь мне что-то сказать, но останавливаешь себя?',
+      options: [
+        {
+          text: 'Да, часто хочется сказать что-то тёплое, но стесняюсь 🙈',
+          icon: '💓',
+          warm: 'Не стесняйся со мной — даже одно твоё тёплое слово способно сделать мой день счастливым.'
+        },
+        {
+          text: 'Иногда, когда скучаю 💓',
+          icon: '❤️',
+          warm: 'В следующий раз просто напиши мне в ту же секунду — я всегда жду тебя, Ягонам❤️'
+        },
+        {
+          text: 'Да, но скорее чтобы не обидеть тебя 🌧️',
+          icon: '🌙',
+          warm: 'Ты можешь говорить мне всё прямо. Честность для меня всегда лучше недосказанности — я пойму.'
+        },
+        {
+          text: 'Нет, мне просто нечего говорить ❄️',
+          icon: '❄️',
+          warm: 'Понял тебя, Ягонам❤️. Спасибо за прямой ответ — я это уважаю.'
+        }
+      ],
+      customWarm: 'Я внимательно прочитаю каждое твоё слово и запомню его, Ягонам❤️'
+    },
+    {
+      short: 'Что во мне иногда раздражает',
+      title: 'Если честно, чем я тебя иногда раздражаю или отталкиваю?',
+      options: [
+        {
+          text: 'Ничем, ты мне нравишься таким, какой есть ❤️',
+          icon: '❤️',
+          warm: 'Эти слова греют сильнее всего на свете. Обещаю беречь твоё доверие, Ягонам❤️'
+        },
+        {
+          text: 'Тем, что бываешь слишком навязчивым или нетерпеливым 😕',
+          icon: '🌿',
+          warm: 'Принял и услышал. Я действительно буду сдержаннее и дам тебе столько воздуха, сколько нужно.'
+        },
+        {
+          text: 'Тем, что иногда не чувствуешь моё настроение 🌧️',
+          icon: '🌙',
+          warm: 'Спасибо, что подсказала. Я буду внимательнее к тебе и к тому, что ты чувствуешь.'
+        },
+        {
+          text: 'Тем, что слишком стараешься и это давит 💭',
+          icon: '💭',
+          warm: 'Понимаю тебя. Никакого давления — просто лёгкость и уважение к твоему ритму.'
+        }
+      ],
+      customWarm: 'Спасибо за эту подсказку — я правда прислушаюсь к тебе, Ягонам❤️'
+    },
+    {
+      short: 'Какую кнопку бы нажала сейчас',
+      title: 'Если бы перед тобой были кнопки: стать ближе, оставить как есть, взять паузу или отдалиться — какую бы нажала сейчас?',
+      options: [
+        {
+          text: 'Стать ближе ❤️',
+          icon: '❤️',
+          warm: 'Тогда шаг за шагом, бережно и по-настоящему красиво — вместе, Ягонам❤️'
+        },
+        {
+          text: 'Оставить пока как есть, время покажет 🌙',
+          icon: '🌙',
+          warm: 'Хорошо. Без спешки — пусть всё идёт так спокойно и естественно, как тебе комфортно.'
+        },
+        {
+          text: 'Взять паузу и отдохнуть друг от друга 🌧️',
+          icon: '🌿',
+          warm: 'Я уважаю твоё решение. Отдохни, побудь в тишине — я не буду тебя торопить.'
+        },
+        {
+          text: 'Отдалиться совсем ❄️',
+          icon: '❄️',
+          warm: 'Спасибо, что сказала это честно. Я уважаю твой выбор и желаю тебе только добра, Ягонам❤️'
+        }
+      ],
+      customWarm: 'Каким бы ни был твой выбор, спасибо за искренность — я уважаю тебя и твоё сердце, Ягонам❤️'
+    }
+  ];
+
+  // =========================================================================
+  // 2. MATRIX GLYPH-DECODE TEXT EFFECT (INSPIRED BY THE UPLOADED VIDEO)
+  // =========================================================================
+  const SCRAMBLE_GLYPHS = '♥✦·:;+*#@░▒▓абвгдежзиклмнопрстуфхцчшяю';
+  const activeDecodeJobs = new WeakMap();
+
+  function escapeHtml(ch) {
+    if (ch === '&') return '&amp;';
+    if (ch === '<') return '&lt;';
+    if (ch === '>') return '&gt;';
+    return ch;
+  }
+
+  function splitGraphemes(str) {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      const seg = new Intl.Segmenter('ru', { granularity: 'grapheme' });
+      return Array.from(seg.segment(str), s => s.segment);
+    }
+    return Array.from(str);
+  }
+
+  function decodeText(el, targetText, { duration = 680, delay = 0 } = {}) {
+    if (!el) return;
+    const prev = activeDecodeJobs.get(el);
+    if (prev) {
+      cancelAnimationFrame(prev.raf);
+      if (prev.timeout) clearTimeout(prev.timeout);
+    }
+
+    const chars = splitGraphemes(targetText);
+    const total = chars.length;
+    const job = { raf: 0, timeout: 0, cancelled: false };
+    activeDecodeJobs.set(el, job);
+
+    el.classList.add('decoding');
+    if (delay > 0) {
+      el.innerHTML = '<span class="glyph-live">' + '·'.repeat(Math.min(total, 12)) + '</span>';
+    }
+
+    const run = () => {
+      const start = performance.now();
+      const tick = (now) => {
+        if (job.cancelled) return;
+        const elapsed = now - start;
+        const progress = Math.min(1, elapsed / duration);
+        const lockedCount = Math.floor(progress * total);
+
+        let html = '';
+        for (let i = 0; i < total; i++) {
+          const ch = chars[i];
+          if (ch === ' ' || ch === '\n') {
+            html += ch;
+            continue;
+          }
+          if (i < lockedCount) {
+            html += escapeHtml(ch);
+          } else if (i <= lockedCount + 2 && progress < 1) {
+            const g = SCRAMBLE_GLYPHS[(Math.floor(now * 0.045) + i * 7) % SCRAMBLE_GLYPHS.length];
+            html += `<span class="glyph-flash">${g}</span>`;
+          } else if (i < lockedCount + 8 && progress < 1) {
+            const g = SCRAMBLE_GLYPHS[(Math.floor(now * 0.032) + i * 13) % SCRAMBLE_GLYPHS.length];
+            html += `<span class="glyph-live">${g}</span>`;
+          } else {
+            html += `<span class="glyph-live" style="opacity:0.25">·</span>`;
+          }
+        }
+
+        el.innerHTML = html;
+
+        if (progress < 1) {
+          job.raf = requestAnimationFrame(tick);
+        } else {
+          el.textContent = targetText;
+          el.classList.remove('decoding');
+        }
+      };
+      job.raf = requestAnimationFrame(tick);
+    };
+
+    if (delay > 0) {
+      job.timeout = setTimeout(run, delay);
+    } else {
+      run();
+    }
+  }
+
+  // =========================================================================
+  // 3. GLOWING 3D ASCII-MATRIX BEATING HEART & COMET SWIRL ENGINE (<canvas>)
+  // =========================================================================
+  const canvas = document.getElementById('asciiHeartCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const HEART_GLYPHS = ' .,:;+*=#%@♥';
+  const LOVE_WORDS = [
+    'Ягонам ❤️', 'Ман туро дӯст медорам', 'I love you',
+    'Ti amo', 'Seni seviyorum', 'Только между нами',
+    'Te amo', 'Je t’aime', 'S’agapo'
+  ];
+
+  // Precompute dense 3D-shaded ASCII heart cells in normalized coords [-1.25..1.25]
+  const heartCells = [];
+  const COLS = 52;
+  const ROWS = 44;
+  for (let r = 0; r < ROWS; r++) {
+    const ny = 1.24 - (r / (ROWS - 1)) * 2.48;
+    for (let c = 0; c < COLS; c++) {
+      const nx = -1.32 + (c / (COLS - 1)) * 2.64;
+      // Classic smooth heart equation: (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0
+      const x = nx * 1.02;
+      const y = ny * 1.08 + 0.14;
+      const a = x * x + y * y - 1;
+      const val = a * a * a - x * x * y * y * y;
+      if (val <= 0) {
+        // Pseudo-3D depth from distance to heart boundary
+        const depth = Math.min(1, Math.pow(-val, 0.32) * 1.15);
+        // Specular light from upper-left & upper-right lobes
+        const l1 = Math.exp(-((x + 0.42) ** 2 + (y - 0.48) ** 2) * 3.8);
+        const l2 = Math.exp(-((x - 0.42) ** 2 + (y - 0.48) ** 2) * 4.5);
+        const lum = Math.min(1, 0.24 + depth * 0.56 + (l1 * 0.45 + l2 * 0.32));
+        heartCells.push({
+          nx, ny,
+          depth,
+          lum,
+          phase: Math.random() * Math.PI * 2,
+          charOffset: Math.floor(Math.random() * 100)
+        });
+      }
+    }
+  }
+
+  // Falling subtle rose-matrix background trails
+  const rainDrops = [];
+  for (let i = 0; i < 42; i++) {
+    rainDrops.push({
+      x: Math.random(),
+      y: Math.random(),
+      vy: 0.00045 + Math.random() * 0.00095,
+      ch: SCRAMBLE_GLYPHS[i % SCRAMBLE_GLYPHS.length],
+      alpha: 0.06 + Math.random() * 0.16,
+      size: 10 + Math.random() * 4
+    });
+  }
+
+  // Floating multilingual love phrases orbiting softly
+  const floatPhrases = LOVE_WORDS.map((w, i) => ({
+    text: w,
+    angle: (i / LOVE_WORDS.length) * Math.PI * 2,
+    rx: 0.24 + (i % 3) * 0.11,
+    ry: 0.20 + ((i + 1) % 3) * 0.10,
+    speed: (i % 2 === 0 ? 1 : -1) * (0.04 + Math.random() * 0.04),
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  // Swirl comet-tail glyph particles (like frames 00:02-00:05 of the video)
+  const comets = [];
+  function spawnCometSwirl(cx, cy, count = 42, inward = false) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = inward ? (90 + Math.random() * 200) : (6 + Math.random() * 24);
+      const speed = 2.0 + Math.random() * 4.8;
+      comets.push({
+        x: cx + Math.cos(ang) * dist,
+        y: cy + Math.sin(ang) * dist,
+        vx: (inward ? -Math.cos(ang) : Math.cos(ang)) * speed,
+        vy: (inward ? -Math.sin(ang) : Math.sin(ang)) * speed - (inward ? 0 : 0.8),
+        swirl: (Math.random() < 0.5 ? 1 : -1) * (0.03 + Math.random() * 0.04),
+        life: 1,
+        decay: 0.011 + Math.random() * 0.012,
+        ch: SCRAMBLE_GLYPHS[Math.floor(Math.random() * SCRAMBLE_GLYPHS.length)],
+        size: 11 + Math.random() * 7,
+        bright: Math.random() < 0.35,
+        trail: []
+      });
+    }
+  }
+
+  let W = 0, H = 0, dpr = 1;
+  let interludeMode = false;
+  let finaleMode = false;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let lastMoveTime = 0;
+  window.addEventListener('pointermove', (e) => {
+    const now = performance.now();
+    if (now - lastMoveTime < 75) return;
+    lastMoveTime = now;
+    if (comets.length < 90) {
+      spawnCometSwirl(e.clientX, e.clientY, 2, false);
+    }
+  });
+
+  function renderCanvas(now) {
+    const t = now * 0.001;
+
+    // Deep obsidian vignette background
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+    bg.addColorStop(0, interludeMode || finaleMode ? '#210412' : '#16030d');
+    bg.addColorStop(0.55, '#090207');
+    bg.addColorStop(1, '#030104');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle falling pink ASCII rain
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const d of rainDrops) {
+      d.y += d.vy;
+      if (d.y > 1.05) {
+        d.y = -0.05;
+        d.x = Math.random();
+      }
+      ctx.font = `${d.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillStyle = `rgba(255, 92, 154, ${d.alpha})`;
+      ctx.fillText(d.ch, d.x * W, d.y * H);
+    }
+
+    // Beating 3D ASCII-Matrix Heart in background
+    const heartScale = Math.min(W, H) * (interludeMode || finaleMode ? 0.43 : 0.40);
+    const beatCycle = (t * 1.15) % 1;
+    const beat = 1
+      + 0.045 * Math.exp(-Math.pow((beatCycle - 0.14) / 0.06, 2))
+      + 0.028 * Math.exp(-Math.pow((beatCycle - 0.30) / 0.07, 2));
+
+    const cx = W * 0.5;
+    const cy = H * 0.47;
+    const cellFont = Math.max(8, Math.min(13, Math.round(heartScale / 26)));
+    ctx.font = `700 ${cellFont}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+
+    // Soft rose aura behind heart
+    const aura = ctx.createRadialGradient(cx, cy, heartScale * 0.1, cx, cy, heartScale * 1.35 * beat);
+    aura.addColorStop(0, interludeMode || finaleMode ? 'rgba(255, 58, 130, 0.28)' : 'rgba(220, 32, 102, 0.18)');
+    aura.addColorStop(0.55, 'rgba(130, 14, 58, 0.07)');
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, W, H);
+
+    const heartAlphaBoost = (interludeMode || finaleMode) ? 1.0 : 0.88;
+    const wavePos = (t * 0.55) % 2.4 - 1.2;
+
+    for (let i = 0; i < heartCells.length; i++) {
+      const cell = heartCells[i];
+      const px = cx + cell.nx * heartScale * beat;
+      const py = cy - cell.ny * heartScale * beat;
+
+      const sweep = Math.exp(-Math.pow((cell.nx - wavePos) / 0.32, 2)) * 0.35;
+      const flick = 0.84 + 0.16 * Math.sin(t * 5.2 + cell.phase);
+      const lum = Math.min(1, (cell.lum + sweep) * flick);
+
+      const gIdx = Math.min(HEART_GLYPHS.length - 1, Math.floor(lum * HEART_GLYPHS.length));
+      const ch = HEART_GLYPHS[(gIdx + Math.floor(t * 2 + cell.charOffset) % 2) % HEART_GLYPHS.length];
+
+      const centerDist = Math.hypot(cell.nx * 0.9, (cell.ny + 0.05) * 1.15);
+      const centerDim = Math.min(1, 0.30 + centerDist * 0.85);
+      const r = Math.round(215 + lum * 40);
+      const g = Math.round(40 + lum * 175);
+      const b = Math.round(108 + lum * 130);
+      const a = (0.22 + lum * 0.78) * heartAlphaBoost * centerDim;
+
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+      ctx.fillText(ch, px, py);
+    }
+
+    // Floating love phrases orbiting gently around the heart
+    const phraseAlphaBase = (interludeMode || finaleMode) ? 0.56 : 0.32;
+    ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    for (const fp of floatPhrases) {
+      const a = fp.angle + t * fp.speed;
+      const px = cx + Math.cos(a) * W * fp.rx;
+      const py = cy + Math.sin(a) * H * fp.ry;
+      const al = phraseAlphaBase * (0.6 + 0.4 * Math.sin(t * 1.4 + fp.phase));
+      ctx.fillStyle = `rgba(255, 182, 214, ${al.toFixed(3)})`;
+      ctx.fillText(fp.text, px, py);
+    }
+
+    // Comet-tail swirling glyphs
+    for (let i = comets.length - 1; i >= 0; i--) {
+      const p = comets[i];
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 5) p.trail.shift();
+
+      const cosS = Math.cos(p.swirl);
+      const sinS = Math.sin(p.swirl);
+      const nvx = p.vx * cosS - p.vy * sinS;
+      const nvy = p.vx * sinS + p.vy * cosS;
+      p.vx = nvx * 0.985;
+      p.vy = nvy * 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+
+      if (p.life <= 0) {
+        comets.splice(i, 1);
+        continue;
+      }
+
+      // Draw short comet tail
+      for (let k = 0; k < p.trail.length; k++) {
+        const tp = p.trail[k];
+        const ta = (k / p.trail.length) * p.life * 0.42;
+        ctx.fillStyle = p.bright
+          ? `rgba(255, 224, 240, ${ta.toFixed(3)})`
+          : `rgba(255, 92, 154, ${ta.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.font = `700 ${p.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillStyle = p.bright
+        ? `rgba(255, 245, 250, ${p.life.toFixed(3)})`
+        : `rgba(255, 118, 174, ${p.life.toFixed(3)})`;
+      ctx.fillText(p.ch, p.x, p.y);
+    }
+
+    requestAnimationFrame(renderCanvas);
+  }
+  requestAnimationFrame(renderCanvas);
+
+  // =========================================================================
+  // 4. SOFT WEB AUDIO SYNTH CHIME
+  // =========================================================================
+  let audioCtx = null;
+  function playChime(stepIdx, soft = true) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const chords = [
+        [329.63, 415.30, 493.88],
+        [349.23, 440.00, 523.25],
+        [392.00, 493.88, 587.33],
+        [440.00, 523.25, 659.25],
+        [523.25, 659.25, 783.99]
+      ];
+      const notes = chords[stepIdx % chords.length];
+      const now = audioCtx.currentTime;
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+        const peak = soft ? 0.025 : 0.042;
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
+        gain.gain.exponentialRampToValueAtTime(peak, now + idx * 0.055 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + (soft ? 0.55 : 1.05));
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.055);
+        osc.stop(now + idx * 0.055 + (soft ? 0.6 : 1.15));
+      });
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 5. QUIZ STATE & INTERACTIONS
+  // =========================================================================
+  const matrixFrame = document.getElementById('matrixFrame');
+  const introView = document.getElementById('introView');
+  const stepView = document.getElementById('stepView');
+  const summaryView = document.getElementById('summaryView');
+
+  const coverKicker = document.getElementById('coverKicker');
+  const coverTitle = document.getElementById('coverTitle');
+  const coverDesc = document.getElementById('coverDesc');
+  const startBtn = document.getElementById('startBtn');
+
+  const heartsTrack = document.getElementById('heartsTrack');
+  const stepLabel = document.getElementById('stepLabel');
+  const qHeading = document.getElementById('qHeading');
+  const optionsList = document.getElementById('optionsList');
+  const customInput = document.getElementById('customInput');
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  const summaryKicker = document.getElementById('summaryKicker');
+  const summaryTitle = document.getElementById('summaryTitle');
+  const answersList = document.getElementById('answersList');
+  const sendTgBtn = document.getElementById('sendTgBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const toast = document.getElementById('toast');
+
+  const interludeOverlay = document.getElementById('interludeOverlay');
+  const interludeHeart = document.getElementById('interludeHeart');
+  const interludeText = document.getElementById('interludeText');
+  const interludeContinueBtn = document.getElementById('interludeContinueBtn');
+
+  let currentStep = 0;
+  const answers = new Array(QUESTIONS.length).fill('');
+  const chosenWarm = new Array(QUESTIONS.length).fill('');
+  const chosenIcon = new Array(QUESTIONS.length).fill('❤️');
+  let interludeDoneCb = null;
+
+  // Build 5 heart progress pips
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    const h = document.createElement('span');
+    h.className = 'h-pip';
+    h.textContent = '♥';
+    heartsTrack.appendChild(h);
+  }
+
+  function animateCoverTexts() {
+    decodeText(coverKicker, 'Только между нами', { duration: 480, delay: 40 });
+    decodeText(coverTitle, '5 честных вопросов', { duration: 680, delay: 140 });
+    decodeText(
+      coverDesc,
+      'Ягонам❤️, отвечай максимально честно — здесь есть любые варианты и свой ответ на каждый вопрос. Я приму любое твоё слово с уважением ✨',
+      { duration: 920, delay: 260 }
+    );
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function transitionCard(fn) {
+    matrixFrame.classList.add('dissolve');
+    setTimeout(() => {
+      fn();
+      matrixFrame.classList.remove('dissolve');
+    }, 320);
+  }
+
+  function showWarmInterlude(icon, text, stepIdx, onComplete) {
+    interludeDoneCb = onComplete;
+    interludeMode = true;
+
+    matrixFrame.classList.add('dissolve');
+    interludeHeart.textContent = icon || '❤️';
+
+    playChime(stepIdx, false);
+    spawnCometSwirl(W * 0.5, H * 0.47, 46, false);
+    setTimeout(() => spawnCometSwirl(W * 0.5, H * 0.47, 26, true), 260);
+
+    interludeOverlay.classList.add('show');
+    decodeText(interludeText, text, { duration: 980, delay: 160 });
+  }
+
+  function finishInterlude() {
+    if (!interludeDoneCb) return;
+    const cb = interludeDoneCb;
+    interludeDoneCb = null;
+    interludeMode = false;
+
+    playChime(currentStep, true);
+    interludeOverlay.classList.remove('show');
+    setTimeout(() => {
+      cb();
+      matrixFrame.classList.remove('dissolve');
+    }, 360);
+  }
+
+  interludeContinueBtn.addEventListener('click', finishInterlude);
+
+  function renderStep() {
+    finaleMode = false;
+    const q = QUESTIONS[currentStep];
+    stepLabel.textContent = `Вопрос ${currentStep + 1} из ${QUESTIONS.length}`;
+
+    heartsTrack.querySelectorAll('.h-pip').forEach((pip, i) => {
+      pip.classList.toggle('done', i < currentStep);
+      pip.classList.toggle('active', i === currentStep);
+    });
+
+    // Decode question heading
+    decodeText(qHeading, q.title, { duration: 680, delay: 40 });
+
+    optionsList.innerHTML = '';
+    q.options.forEach((opt, idx) => {
+      const isSel = answers[currentStep] === opt.text;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (isSel ? ' selected' : '');
+
+      const span = document.createElement('span');
+      span.className = 'opt-label decode-target';
+      const ht = document.createElement('span');
+      ht.className = 'opt-heart';
+      ht.textContent = '♥';
+
+      btn.appendChild(span);
+      btn.appendChild(ht);
+
+      // Staggered matrix-decode reveal for every answer option
+      decodeText(span, opt.text, { duration: 520, delay: 120 + idx * 95 });
+
+      btn.addEventListener('click', (e) => {
+        answers[currentStep] = opt.text;
+        chosenWarm[currentStep] = opt.warm;
+        chosenIcon[currentStep] = opt.icon;
+        customInput.value = '';
+        customInput.classList.remove('has-value');
+
+        optionsList.querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('selected', b === btn));
+        nextBtn.disabled = false;
+        playChime(currentStep, true);
+        spawnCometSwirl(e.clientX || W * 0.5, e.clientY || H * 0.5, 18, false);
+      });
+      optionsList.appendChild(btn);
+    });
+
+    // Custom answer input is ALWAYS visible on every question
+    const isPreset = q.options.some(o => o.text === answers[currentStep]);
+    const savedCustom = (!isPreset && answers[currentStep]) ? answers[currentStep] : '';
+    customInput.value = savedCustom;
+    customInput.classList.toggle('has-value', Boolean(savedCustom));
+
+    backBtn.disabled = currentStep === 0;
+    nextBtn.disabled = !answers[currentStep];
+    nextBtn.textContent = currentStep === QUESTIONS.length - 1 ? 'Завершить ❤️' : 'Далее ✨';
+  }
+
+  customInput.addEventListener('input', () => {
+    const val = customInput.value.trim();
+    const q = QUESTIONS[currentStep];
+    if (val) {
+      answers[currentStep] = val;
+      chosenWarm[currentStep] = q.customWarm;
+      chosenIcon[currentStep] = '💌';
+      customInput.classList.add('has-value');
+      optionsList.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      nextBtn.disabled = false;
+    } else {
+      customInput.classList.remove('has-value');
+      if (!optionsList.querySelector('.opt-btn.selected')) {
+        answers[currentStep] = '';
+        nextBtn.disabled = true;
+      }
+    }
+  });
+
+  function buildMessage() {
+    const lines = ['❤️ Мои честные ответы (5 вопросов):', ''];
+    QUESTIONS.forEach((q, i) => {
+      lines.push(`${i + 1}. ${q.short}: ${answers[i] || '—'}`);
+    });
+    return lines.join('\n');
+  }
+
+  function showSummary() {
+    stepView.style.display = 'none';
+    summaryView.style.display = 'block';
+    finaleMode = true;
+
+    decodeText(summaryKicker, 'Только между нами · Ягонам❤️', { duration: 520, delay: 40 });
+    decodeText(summaryTitle, 'Твои честные ответы', { duration: 640, delay: 140 });
+
+    answersList.innerHTML = '';
+    QUESTIONS.forEach((q, i) => {
+      const item = document.createElement('div');
+      item.className = 'ans-item';
+      const qEl = document.createElement('div');
+      qEl.className = 'ans-q';
+      qEl.textContent = `${i + 1}. ${q.short}`;
+      const aEl = document.createElement('div');
+      aEl.className = 'ans-a decode-target';
+      item.appendChild(qEl);
+      item.appendChild(aEl);
+      answersList.appendChild(item);
+      decodeText(aEl, answers[i] || '—', { duration: 520, delay: 180 + i * 95 });
+    });
+
+    const msg = buildMessage();
+    sendTgBtn.href = `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(msg)}`;
+    playChime(4, false);
+    spawnCometSwirl(W * 0.5, H * 0.45, 50, false);
+  }
+
+  startBtn.addEventListener('click', () => {
+    playChime(0, false);
+    spawnCometSwirl(W * 0.5, H * 0.5, 42, false);
+    transitionCard(() => {
+      introView.style.display = 'none';
+      stepView.style.display = 'block';
+      currentStep = 0;
+      renderStep();
+    });
+  });
+
+  backBtn.addEventListener('click', () => {
+    if (currentStep > 0) {
+      playChime(currentStep - 1, true);
+      transitionCard(() => {
+        currentStep--;
+        renderStep();
+      });
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (!answers[currentStep]) return;
+    const warmText = chosenWarm[currentStep] || QUESTIONS[currentStep].customWarm;
+    const icon = chosenIcon[currentStep] || '❤️';
+    const isLast = currentStep === QUESTIONS.length - 1;
+
+    showWarmInterlude(icon, warmText, currentStep, () => {
+      if (!isLast) {
+        currentStep++;
+        renderStep();
+      } else {
+        showSummary();
+      }
+    });
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = buildMessage();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast('Ответы скопированы 💌'))
+        .catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast('Ответы скопированы 💌');
+  }
+
+  restartBtn.addEventListener('click', () => {
+    playChime(0, true);
+    for (let i = 0; i < answers.length; i++) {
+      answers[i] = '';
+      chosenWarm[i] = '';
+      chosenIcon[i] = '❤️';
+    }
+    transitionCard(() => {
+      summaryView.style.display = 'none';
+      introView.style.display = 'block';
+      finaleMode = false;
+      animateCoverTexts();
+    });
+  });
+
+  // Initial matrix-decode reveal on load
+  animateCoverTexts();
+})();
+</script>
+</body>
+</html>
